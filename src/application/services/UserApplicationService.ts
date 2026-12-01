@@ -1,5 +1,6 @@
 import type { UseCases } from '../ports/in/use-cases';
-import type { UserGateway } from '../../domain/ports/out/UserGateway';
+import type { UserGateway, UserFilter } from '../../domain/ports/out/UserGateway';
+import type { AuthGateway } from '../../domain/ports/out/AuthGateway';
 import type { SessionStore } from '../../domain/ports/out/SessionStore';
 import type { LoginCommand, CreateUserCommand, UpdateUserCommand, DeleteUserCommand } from '../dto/commands/user-commands';
 import type { GetUserQuery, ListUsersQuery } from '../dto/queries/user-queries';
@@ -9,11 +10,15 @@ import { DomainError } from '../../domain/exceptions/errors';
 import { toUserResponse } from '../mapper/UserMapper';
 
 export class UserApplicationService implements UseCases {
-  constructor(private readonly gateway: UserGateway, private readonly sessions: SessionStore) {}
+  constructor(
+    private readonly gateway: UserGateway,
+    private readonly auth: AuthGateway,
+    private readonly sessions: SessionStore,
+  ) {}
   async login(command: LoginCommand) {
     const email = new UserEmail(command.email).value;
     if (!command.password.trim()) throw new DomainError('Ingresa tu contraseña.');
-    const session = await this.gateway.login(email, command.password);
+    const session = await this.auth.signIn(email, command.password);
     this.sessions.save(session);
     return { userId: session.userId, role: session.role, expiresAt: session.expiresAt };
   }
@@ -28,7 +33,8 @@ export class UserApplicationService implements UseCases {
     return toUserResponse(await this.gateway.create(user, new UserPassword(c.password).value));
   }
   async list(query: ListUsersQuery = {}) {
-    const users = (await this.gateway.list()).map(toUserResponse);
+    const filter: UserFilter = { search: query.search };
+    const users = (await this.gateway.list(filter)).map(toUserResponse);
     const search = query.search?.trim().toLowerCase();
     return search ? users.filter(u => `${u.name} ${u.email} ${u.id}`.toLowerCase().includes(search)) : users;
   }
