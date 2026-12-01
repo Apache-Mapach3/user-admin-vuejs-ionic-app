@@ -37,7 +37,7 @@ async function submit() {
 </script>
 <template><IonPage><IonHeader><IonToolbar><IonButtons slot="start"><IonBackButton :default-href="register ? '/login' : '/usuarios'" text="Volver"/></IonButtons><IonTitle>{{ editing ? 'Editar usuario' : register ? 'Crear cuenta' : 'Crear usuario' }}</IonTitle></IonToolbar></IonHeader>
 <IonContent><main class="page-content form-content">
-<p class="eyebrow">{{ register ? 'EMPIEZA AQUÍ' : 'GESTIÓN DEL EQUIPO' }}</p><h1>{{ editing ? 'Información del usuario' : register ? 'Crea tu cuenta.' : 'Un nuevo integrante.' }}</h1>
+<p class="eyebrow">{{ register ? 'EMPIEZA AQUÍ' : 'GESTIÓN DE USUARIOS' }}</p><h1>{{ editing ? 'Información del usuario' : register ? 'Crea tu cuenta.' : 'Un nuevo usuario.' }}</h1>
 <section v-if="success" class="panel success" role="status"><h2>{{ editing ? 'Usuario actualizado' : 'Usuario creado correctamente' }}</h2><p v-if="!editing">La cuenta está pendiente de activación. Un administrador debe cambiar su estado a Activo antes de que pueda iniciar sesión.</p><p v-else>Los cambios se guardaron correctamente.</p><button class="button primary" @click="router.push(register ? '/login' : '/usuarios')">{{ register ? 'Ir al inicio de sesión' : 'Ver usuarios' }}</button></section>
 <section v-else class="panel">
 <p v-if="error" class="error" role="alert">{{ error }}<button v-if="!loaded" class="button secondary" @click="enter">Reintentar</button></p>

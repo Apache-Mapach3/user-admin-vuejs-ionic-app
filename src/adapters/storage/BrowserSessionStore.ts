@@ -1,7 +1,7 @@
 import type { SessionStore } from '../../domain/ports/out/SessionStore';
 import type { Session } from '../../domain/model/Session';
 import { USER_ROLES } from '../../domain/constants/user';
-export const SESSION_KEY = 'nexo.session';
+export const SESSION_KEY = 'paises.session';
 export class BrowserSessionStore implements SessionStore {
   constructor(private readonly storage: Storage) {}
   get(): Session | null {

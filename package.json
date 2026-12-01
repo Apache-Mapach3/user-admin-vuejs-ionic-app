@@ -1,6 +1,7 @@
 {
   "name": "paises-app",
   "version": "1.0.0",
+  "description": "Aplicación móvil para gestionar países y usuarios.",
   "private": true,
   "type": "module",
   "scripts": {

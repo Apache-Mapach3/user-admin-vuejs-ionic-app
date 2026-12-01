@@ -20,8 +20,8 @@ async function submit() {
 </script>
 <template><IonPage><IonContent class="auth-content">
   <main class="auth-card">
-    <div class="brand"><Hexagon :size="32"/> nexo<span>.</span></div>
-    <p class="eyebrow">TU EQUIPO, MÁS CERCA</p><h1>Qué bueno verte de nuevo.</h1>
+    <div class="brand"><Hexagon :size="32"/> Países<span>.</span></div>
+    <p class="eyebrow">EL MUNDO, MÁS CERCA</p><h1>Qué bueno verte de nuevo.</h1>
     <p class="muted">Inicia sesión en tu espacio de trabajo.</p>
     <p v-if="route.query.expired" class="notice" role="alert">Tu sesión venció. Inicia sesión nuevamente.</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -31,6 +31,6 @@ async function submit() {
       <button class="button primary full" :disabled="busy">{{ busy ? 'Iniciando sesión…' : 'Iniciar sesión' }}</button>
     </form>
     <RouterLink to="/registro" class="text-link">Crear una cuenta</RouterLink>
-    <p class="security">Tu equipo conectado, en cualquier lugar.</p>
+    <p class="security">Tus países, en cualquier lugar.</p>
   </main>
 </IonContent></IonPage></template>
