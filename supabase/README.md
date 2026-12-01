@@ -19,8 +19,11 @@ hacen una sola vez en el panel de Supabase.
    con la etiqueta **RLS enabled**.
 
 El esquema crea las tablas, las restricciones, el perfil automático al
-registrarse, las políticas de seguridad por rol y la función para eliminar
-usuarios.
+registrarse, las políticas de seguridad por rol, los permisos de tabla para los
+roles `anon` y `authenticated`, y la función para eliminar usuarios.
+
+> El script es idempotente: puedes volver a ejecutarlo completo si necesitas
+> actualizar permisos o políticas sin perder los datos existentes.
 
 ## 3. Configurar el correo de autenticación
 
