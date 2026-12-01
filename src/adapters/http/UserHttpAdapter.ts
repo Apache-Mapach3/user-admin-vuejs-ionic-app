@@ -1,7 +1,7 @@
 import type { UserGateway } from '../../domain/ports/out/UserGateway';
 import type { User } from '../../domain/model/User';
 import type { Session } from '../../domain/model/Session';
-import { USER_ROLES } from '../../domain/constants/user';
+import { USER_ROLES, USER_STATUSES } from '../../domain/constants/user';
 import { ApiError } from '../../domain/exceptions/errors';
 import type { ApiUserResponse, LoginResponse } from '../dto/responses/user-responses';
 import { fromApiUser, toCreateRequest, toUpdateRequest } from '../mapper/UserApiMapper';
@@ -15,7 +15,9 @@ export class UserHttpAdapter implements UserGateway {
       const claims = JSON.parse(atob(part.replace(/-/g, '+').replace(/_/g, '/')));
       if (typeof claims.sub !== 'string' || !USER_ROLES.includes(claims.role) || !Number.isFinite(claims.exp) || claims.exp * 1000 <= Date.now() || result.tokenType !== 'Bearer') throw new Error();
       // Claims are used for display only. Authorization is always enforced by the API.
-      return { token: result.accessToken, expiresAt: claims.exp * 1000, userId: claims.sub, role: claims.role };
+      // La API actual no envía el estado en el token; la autorización real la valida el servidor.
+      const status = USER_STATUSES.includes(claims.status) ? claims.status : 'ACTIVE';
+      return { token: result.accessToken, expiresAt: claims.exp * 1000, userId: claims.sub, role: claims.role, status };
     } catch { throw new ApiError('La API devolvió un token de sesión inválido.', 502); }
   }
   async list() { return (await this.http.request<ApiUserResponse[]>('/users')).map(fromApiUser); }
