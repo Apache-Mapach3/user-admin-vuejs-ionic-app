@@ -12,7 +12,8 @@
     "build": "vue-tsc --noEmit && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "vitest run",
-    "test:e2e": "playwright test"
+    "test:e2e": "playwright test",
+    "verificar:supabase": "node --env-file=.env scripts/verificar-supabase.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^8.6.0",
