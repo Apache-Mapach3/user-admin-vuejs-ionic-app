@@ -1,44 +1,105 @@
-# Dependencias, compilaciones y resultados de pruebas
+# =====================================================
+# Dependencias y compilación (Node / Vite / Vue / Ionic)
+# =====================================================
 node_modules/
 dist/
+.vite/
+*.local
 coverage/
-test-results/
-playwright-report/
-*.log
+*.tsbuildinfo
 
-# Configuración local y secretos
+# =====================================================
+# Secretos y credenciales (NUNCA subir)
+# =====================================================
 .env
 .env.*
 !.env.example
+application.properties
+application-*.properties
+!application.properties.example
+keystore.properties
+key.properties
+google-services.json
+GoogleService-Info.plist
 *.jks
 *.keystore
+*.p12
+*.pem
+*.key
+secrets/
 
-# Material independiente de la aplicación
-/presentacion/
-/tutorial-movil/
-/tutorial-vue/
-/app-vue-js.pptx
-/spec
-/MOBILE-VERIFICATION.md
-/postman/
-/android/app/src/test/
-/android/app/src/androidTest/
-/ios/App/CapApp-SPM/README.md
+# =====================================================
+# Supabase (CLI local)
+# =====================================================
+supabase/.temp/
+supabase/.branches/
+supabase/.env
+supabase/functions/.env
 
-# Archivos locales del sistema y editores
-.DS_Store
-Thumbs.db
-.idea/
-.vscode/
-*.swp
-*.swo
-~$*
-.~lock.*#
+# =====================================================
+# Capacitor
+# =====================================================
+.capacitor/
 
-# Archivos generados por las herramientas móviles
-android/.gradle/
+# =====================================================
+# Android
+# =====================================================
 android/local.properties
-android/app/build/
+android/.gradle/
 android/build/
+android/app/build/
+android/app/release/
+android/captures/
+android/.idea/
+android/**/*.iml
+android/app/src/main/assets/public/
+android/app/src/main/assets/capacitor.config.json
+android/app/src/main/assets/capacitor.plugins.json
+android/app/src/main/res/xml/config.xml
+android/capacitor-cordova-android-plugins/
+*.apk
+*.aab
+*.hprof
+
+# =====================================================
+# iOS
+# =====================================================
 ios/App/Pods/
 ios/App/build/
+ios/DerivedData/
+ios/App/App/public/
+ios/App/App/capacitor.config.json
+ios/App/App/config.xml
+ios/capacitor-cordova-ios-plugins/
+xcuserdata/
+*.xcuserstate
+*.xcworkspace/xcuserdata/
+
+# =====================================================
+# Pruebas
+# =====================================================
+playwright-report/
+test-results/
+blob-report/
+
+# =====================================================
+# Logs
+# =====================================================
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =====================================================
+# Sistema operativo y editores
+# =====================================================
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/*
+!.vscode/extensions.json
+*.swp
+*.swo
+*~
