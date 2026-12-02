@@ -63,7 +63,9 @@ export class UserApplicationService implements UserUseCases {
   }
 
   async create(c: CreateUserCommand) {
-    const user = new User(c.id, c.name, c.email, c.role, 'PENDING');
+    // La función de borde valida al llamador y decide si aplica el rol y el estado;
+    // para un revisor siempre quedan MEMBER / PENDING.
+    const user = new User(crypto.randomUUID(), c.name, c.email, c.role, c.status ?? 'PENDING');
     return toUserResponse(await this.gateway.create(user, new UserPassword(c.password).value));
   }
 
@@ -85,7 +87,7 @@ export class UserApplicationService implements UserUseCases {
 
   async update(c: UpdateUserCommand) {
     const user = new User(c.id, c.name, c.email, c.role, c.status);
-    return toUserResponse(await this.gateway.update(user, c.password ? new UserPassword(c.password).value : undefined));
+    return toUserResponse(await this.gateway.update(user));
   }
 
   delete(c: DeleteUserCommand) { return this.gateway.delete(new UserId(c.id).value); }

@@ -84,7 +84,7 @@ Flujo de una petición:
 
 El ensamblado de dependencias vive en `bootstrap/container.ts`.
 
-## Roles y permisos
+## Usuarios y roles
 
 | Acción | ADMIN | REVIEWER | MEMBER |
 |---|:---:|:---:|:---:|
@@ -99,6 +99,33 @@ El ensamblado de dependencias vive en `bootstrap/container.ts`.
 Las políticas de seguridad de la base de datos aplican estas reglas. La creación de
 usuarios se hace con una función del servidor y la eliminación con una función que
 solo permite el rol `ADMIN`.
+
+### Creación de usuarios
+
+El alta usa la función `admin-crear-usuario` porque crear una cuenta requiere la
+clave de servicio, que nunca debe llegar a la aplicación. La función valida que
+quien llama esté activo y sea `ADMIN` o `REVIEWER`: un administrador elige rol y
+estado, mientras que un revisor siempre crea cuentas `MEMBER` / `PENDING`.
+
+El código está en `supabase/functions/admin-crear-usuario/index.ts` y se despliega
+una sola vez:
+
+**Desde el panel**
+
+1. Supabase → *Edge Functions* → *Deploy a new function* → *Via Editor*.
+2. Nombre: `admin-crear-usuario`.
+3. Pega el contenido del archivo y pulsa *Deploy*.
+
+**Con la CLI**
+
+```bash
+npx supabase login
+npx supabase link --project-ref <REF_DE_TU_PROYECTO>
+npx supabase functions deploy admin-crear-usuario
+```
+
+No hay que configurar secretos: Supabase inyecta `SUPABASE_URL`, `SUPABASE_ANON_KEY`
+y `SUPABASE_SERVICE_ROLE_KEY` en la función.
 
 ## Backend con Supabase
 

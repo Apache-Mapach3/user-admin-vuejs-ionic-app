@@ -1,6 +1,7 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteLocationNormalized } from 'vue-router';
 import type { UseCases } from '../../application/ports/in/use-cases';
+import type { UserRole } from '../../domain/constants/user';
 const AuthView = () => import('./views/AuthView.vue');
 const HomeView = () => import('./views/HomeView.vue');
 const UsersView = () => import('./views/UsersView.vue');
@@ -16,15 +17,16 @@ export function createAppRouter(app: UseCases) {
     { path: '/restablecer-clave', component: ResetPasswordView, meta: { public: true } },
     { path: '/', component: HomeView },
     { path: '/cuenta', component: AccountView },
-    { path: '/usuarios', component: UsersView },
-    { path: '/usuarios/crear', component: UserFormView },
-    { path: '/usuarios/editar', component: UsersView, meta: { mode: 'edit' } },
-    { path: '/usuarios/eliminar', component: UsersView, meta: { mode: 'delete' } },
-    { path: '/usuarios/:id/editar', component: UserFormView },
+    { path: '/usuarios', component: UsersView, meta: { roles: ['ADMIN', 'REVIEWER'] } },
+    { path: '/usuarios/crear', component: UserFormView, meta: { roles: ['ADMIN', 'REVIEWER'] } },
+    { path: '/usuarios/:id/editar', component: UserFormView, meta: { roles: ['ADMIN', 'REVIEWER'] } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ] });
   router.beforeEach((to: RouteLocationNormalized) => {
-    if (!to.meta.public && !app.currentSession()) return { path: '/login', query: { redirect: to.fullPath } };
+    const session = app.currentSession();
+    if (!to.meta.public && !session) return { path: '/login', query: { redirect: to.fullPath } };
+    const roles = to.meta.roles as UserRole[] | undefined;
+    if (roles && (!session || !roles.includes(session.role))) return { path: '/' };
   });
   return router;
 }

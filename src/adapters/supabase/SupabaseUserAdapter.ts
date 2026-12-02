@@ -4,7 +4,7 @@ import { ApiError } from '../../domain/exceptions/errors';
 import type { UserRow } from '../dto/user-rows';
 import { fromUserRow, toUserUpdate } from '../mapper/UserRowMapper';
 import { supabase } from './SupabaseClient';
-import { translateSupabaseError } from './errors';
+import { translateSupabaseError, translateFunctionError } from './errors';
 
 const USER_COLUMNS = 'id, name, email, role, status, created_at';
 
@@ -27,8 +27,20 @@ export class SupabaseUserAdapter implements UserGateway {
     return fromUserRow(data as UserRow);
   }
 
-  async create(): Promise<User> {
-    throw new ApiError('La creación de usuarios estará disponible próximamente.', 501);
+  async create(user: User, password: string): Promise<User> {
+    const { data, error } = await supabase.functions.invoke('admin-crear-usuario', {
+      body: {
+        name: user.name.value,
+        email: user.email.value,
+        password,
+        role: user.role,
+        status: user.status,
+      },
+    });
+    if (error) throw await translateFunctionError(error);
+    const id = (data as { id?: string } | null)?.id;
+    if (!id) throw new ApiError('La función no devolvió el usuario creado.', 500);
+    return this.get(id);
   }
 
   async update(user: User, password?: string): Promise<User> {
