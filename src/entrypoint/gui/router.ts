@@ -6,6 +6,9 @@ const AuthView = () => import('./views/AuthView.vue');
 const HomeView = () => import('./views/HomeView.vue');
 const UsersView = () => import('./views/UsersView.vue');
 const UserFormView = () => import('./views/UserFormView.vue');
+const CountriesView = () => import('./views/CountriesView.vue');
+const CountryFormView = () => import('./views/CountryFormView.vue');
+const ReportsView = () => import('./views/ReportsView.vue');
 const ForgotPasswordView = () => import('./views/ForgotPasswordView.vue');
 const ResetPasswordView = () => import('./views/ResetPasswordView.vue');
 const AccountView = () => import('./views/AccountView.vue');
@@ -20,6 +23,10 @@ export function createAppRouter(app: UseCases) {
     { path: '/usuarios', component: UsersView, meta: { roles: ['ADMIN', 'REVIEWER'] } },
     { path: '/usuarios/crear', component: UserFormView, meta: { roles: ['ADMIN', 'REVIEWER'] } },
     { path: '/usuarios/:id/editar', component: UserFormView, meta: { roles: ['ADMIN', 'REVIEWER'] } },
+    { path: '/paises', component: CountriesView },
+    { path: '/paises/crear', component: CountryFormView, meta: { roles: ['ADMIN'] } },
+    { path: '/paises/:id/editar', component: CountryFormView },
+    { path: '/reportes', component: ReportsView },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ] });
   router.beforeEach((to: RouteLocationNormalized) => {

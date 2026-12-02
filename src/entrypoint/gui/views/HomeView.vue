@@ -54,6 +54,9 @@ onIonViewWillEnter(load);
         </section>
         <h2>¿Qué quieres hacer hoy?</h2>
         <div class="quick-links">
+          <RouterLink to="/paises" class="panel action">
+            <strong>Explorar países</strong><span>Nombre, habitantes y democracia →</span>
+          </RouterLink>
           <RouterLink v-if="canCreate" to="/usuarios/crear" class="panel action">
             <strong>Crear usuario</strong><span>Registra un nuevo usuario →</span>
           </RouterLink>
