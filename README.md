@@ -21,7 +21,7 @@ separar las reglas de negocio de la interfaz y de los servicios externos.
 - TypeScript
 - Vite
 - Capacitor 8 (Android e iOS)
-- Supabase (PostgreSQL, autenticación y Edge Functions) para las siguientes fases
+- Supabase (PostgreSQL, autenticación y Edge Functions)
 
 ## Requisitos
 
@@ -100,6 +100,42 @@ Las políticas de seguridad de la base de datos aplican estas reglas. La creaci�
 usuarios se hace con una función del servidor y la eliminación con una función que
 solo permite el rol `ADMIN`.
 
+## Backend con Supabase
+
+La aplicación se comunica directamente con Supabase mediante `@supabase/supabase-js`.
+La clave pública `anon` va en el archivo `.env`; la clave `service_role` nunca se
+usa en la app.
+
+| Archivo | Responsabilidad |
+|---|---|
+| `adapters/supabase/SupabaseClient.ts` | Crea el cliente y valida las variables de entorno. |
+| `adapters/supabase/SupabaseAuthAdapter.ts` | Inicio y cierre de sesión, registro, restauración y recuperación de clave. |
+| `adapters/supabase/SupabaseUserAdapter.ts` | Consulta y edición de `usuarios` y borrado con la función administrativa. |
+| `adapters/supabase/SupabaseCountryAdapter.ts` | CRUD de `paises` con filtros del servidor. |
+| `adapters/storage/CapacitorAuthStorage.ts` | Guarda el token de sesión en Preferences. |
+
+### Sesión
+
+- Al iniciar, `main.ts` restaura la sesión guardada antes de crear el router.
+- El servicio conserva una copia en memoria para que `currentSession()` sea síncrono.
+- Si Supabase cierra la sesión, la copia se limpia y la app vuelve al login.
+- Solo las cuentas con estado `ACTIVE` pueden iniciar sesión. Las cuentas
+  `PENDING`, `INACTIVE` y `BLOCKED` reciben un mensaje claro.
+
+Preferences no cifra la información en el dispositivo. Si se requiere cifrado
+nativo, se puede reemplazar por un plugin de almacenamiento seguro sin cambiar los
+adaptadores.
+
+### Variables de entorno
+
+```env
+VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
+VITE_SUPABASE_ANON_KEY=tu-clave-publica-anon
+```
+
+Copia `.env.example` a `.env` y completa los valores. El archivo `.env` está
+ignorado por Git.
+
 ## Puesta en marcha
 
 1. Clona el repositorio:
@@ -115,13 +151,15 @@ solo permite el rol `ADMIN`.
    npm ci
    ```
 
-3. Inicia el servidor de desarrollo:
+3. Configura el archivo `.env` con las variables de Supabase (ver "Backend con Supabase").
+
+4. Inicia el servidor de desarrollo:
 
    ```bash
    npm run dev
    ```
 
-4. Abre `http://localhost:5174`.
+5. Abre `http://localhost:5174`.
 
 ## Comandos útiles
 
