@@ -1,2 +1,2 @@
-import type { UserRole } from '../constants/user';
-export interface Session { token: string; expiresAt: number; userId: string; role: UserRole }
+import type { UserRole, UserStatus } from '../constants/user';
+export interface Session { token: string; expiresAt: number; userId: string; role: UserRole; status: UserStatus }

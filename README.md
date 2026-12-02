@@ -51,6 +51,55 @@ scripts/             Scripts de apoyo para generar recursos nativos.
 supabase/            Configuración y funciones del backend (próximamente).
 ```
 
+## Arquitectura
+
+El proyecto sigue una arquitectura hexagonal: las reglas de negocio no dependen de
+la interfaz ni de los servicios externos.
+
+```text
+┌──────────────────────────────────────────────┐
+│ entrypoint/gui     Vistas, rutas y estilos   │
+└───────────────────────┬──────────────────────┘
+                        │ casos de uso (puertos de entrada)
+┌───────────────────────▼──────────────────────┐
+│ application        Servicios, DTO y mappers  │
+└───────────────────────┬──────────────────────┘
+                        │ puertos de salida
+┌───────────────────────▼──────────────────────┐
+│ domain             Modelo, value objects     │
+└───────────────────────▲──────────────────────┘
+                        │ implementan los puertos
+┌───────────────────────┴──────────────────────┐
+│ adapters           HTTP, almacenamiento      │
+└──────────────────────────────────────────────┘
+```
+
+Flujo de una petición:
+
+1. Una vista de `entrypoint/gui` llama a un caso de uso.
+2. El servicio de `application` valida los datos con los value objects del dominio.
+3. El servicio usa un puerto de salida que implementa un adaptador.
+4. El adaptador consulta la API o la base de datos y devuelve entidades.
+5. El mapper convierte la entidad en una respuesta para la vista.
+
+El ensamblado de dependencias vive en `bootstrap/container.ts`.
+
+## Roles y permisos
+
+| Acción | ADMIN | REVIEWER | MEMBER |
+|---|:---:|:---:|:---:|
+| Ver su propio perfil | Sí | Sí | Sí |
+| Ver todos los usuarios | Sí | Sí | No |
+| Crear usuarios | Sí | Sí | No |
+| Editar usuarios | Sí | No | No |
+| Eliminar usuarios | Sí | No | No |
+| Ver países | Sí | Sí | Sí |
+| Crear, editar o eliminar países | Sí | No | No |
+
+Las políticas de seguridad de la base de datos aplican estas reglas. La creación de
+usuarios se hace con una función del servidor y la eliminación con una función que
+solo permite el rol `ADMIN`.
+
 ## Puesta en marcha
 
 1. Clona el repositorio:
@@ -78,7 +127,7 @@ supabase/            Configuración y funciones del backend (próximamente).
 
 - `npm run build`: compila y valida los tipos.
 - `npm run preview`: sirve la compilación de producción.
-- `npm run test`: ejecuta las pruebas cuando estén disponibles.
+- `npm run test`: ejecuta las pruebas unitarias.
 - `npm run cap:sync`: compila y sincroniza los proyectos nativos.
 - `npm run android`: abre el proyecto en Android Studio.
 - `npm run ios`: abre el proyecto en Xcode.
