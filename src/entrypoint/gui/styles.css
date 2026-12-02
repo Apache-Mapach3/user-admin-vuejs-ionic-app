@@ -28,6 +28,9 @@ ion-content { --padding-start: env(safe-area-inset-left, 0px); --padding-end: en
 .tabbar a[aria-current="page"] { color: #14573f; background: #ecf8f0; font-weight: 750; }
 .keyboard-open .tabbar { display: none; }
 .keyboard-open .with-tabs { bottom: 0; }
+.tabbar a { min-width: 0; padding-inline: 2px; }
+.tabbar a span { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+@media (max-width: 380px) { .tabbar a { font-size: 11px; gap: 2px; } }
 .page-content { width: min(100%, 1080px); margin: 0 auto; padding: 24px 18px 32px; }
 .form-content { max-width: 640px; }
 .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 1.6px; color: #42765f; margin: 0; }
