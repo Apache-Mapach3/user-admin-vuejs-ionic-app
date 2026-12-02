@@ -19,8 +19,6 @@ export function createAppRouter(app: UseCases) {
     { path: '/cuenta', component: AccountView },
     { path: '/usuarios', component: UsersView, meta: { roles: ['ADMIN', 'REVIEWER'] } },
     { path: '/usuarios/crear', component: UserFormView, meta: { roles: ['ADMIN', 'REVIEWER'] } },
-    { path: '/usuarios/editar', component: UsersView, meta: { mode: 'edit', roles: ['ADMIN', 'REVIEWER'] } },
-    { path: '/usuarios/eliminar', component: UsersView, meta: { mode: 'delete', roles: ['ADMIN', 'REVIEWER'] } },
     { path: '/usuarios/:id/editar', component: UserFormView, meta: { roles: ['ADMIN', 'REVIEWER'] } },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ] });
