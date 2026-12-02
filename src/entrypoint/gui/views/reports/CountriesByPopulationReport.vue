@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonInput,
 } from '@ionic/vue';
 import { useApplication, errorMessage } from '../../context';
 import type { CountryResponse } from '../../../../application/dto/responses/country-responses';
+import ReportTable from './ReportTable.vue';
 const app = useApplication();
 const min = ref<string | number>(''); const max = ref<string | number>('');
 const rows = ref<CountryResponse[]>([]);
@@ -12,6 +13,14 @@ const total = ref(0); const promedio = ref(0);
 const busy = ref(false); const error = ref(''); const generated = ref(false);
 const number = new Intl.NumberFormat('es-CO');
 const decimal = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
+const headers = ['Nombre', 'Continente', 'Habitantes', 'Universidades'];
+const numeric = [false, false, true, true];
+const tableRows = computed(() => rows.value.map(country => [
+  country.nombre,
+  country.continente,
+  number.format(country.numHabitantes),
+  number.format(country.numUniversidades),
+]));
 const toNumber = (value: string | number) => {
   const text = String(value ?? '').trim();
   if (text === '') return undefined;
@@ -38,6 +47,10 @@ async function generate() {
     rows.value = []; error.value = errorMessage(e); generated.value = false;
   } finally { busy.value = false; }
 }
+function clear() {
+  min.value = ''; max.value = ''; rows.value = []; total.value = 0; promedio.value = 0;
+  error.value = ''; generated.value = false;
+}
 </script>
 <template>
   <IonPage>
@@ -60,6 +73,7 @@ async function generate() {
             <button class="button primary" :disabled="busy" @click="generate">
               {{ busy ? 'Generando…' : 'Generar' }}
             </button>
+            <button class="button secondary" :disabled="busy" @click="clear">Limpiar filtros</button>
           </div>
         </section>
         <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -70,24 +84,7 @@ async function generate() {
             <div><small>Promedio de universidades</small><strong>{{ decimal.format(promedio) }}</strong></div>
           </section>
           <p v-if="!rows.length" class="panel empty">No hay países en ese rango de habitantes.</p>
-          <div v-else class="report-table-wrap">
-            <table class="report-table">
-              <thead>
-                <tr>
-                  <th>Nombre</th><th>Continente</th>
-                  <th class="numeric">Habitantes</th><th class="numeric">Universidades</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr v-for="country in rows" :key="country.id">
-                  <td>{{ country.nombre }}</td>
-                  <td>{{ country.continente }}</td>
-                  <td class="numeric">{{ number.format(country.numHabitantes) }}</td>
-                  <td class="numeric">{{ number.format(country.numUniversidades) }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ReportTable v-else :headers="headers" :rows="tableRows" :numeric="numeric"/>
         </template>
         <p v-else class="panel empty">Define el rango de habitantes y pulsa Generar.</p>
       </main>

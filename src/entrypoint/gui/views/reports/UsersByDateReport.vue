@@ -6,6 +6,7 @@ import {
 } from '@ionic/vue';
 import { useApplication, errorMessage, roleLabel } from '../../context';
 import type { UserResponse } from '../../../../application/dto/responses/user-responses';
+import ReportTable from './ReportTable.vue';
 const app = useApplication();
 const desde = ref<string | string[] | null>(null);
 const hasta = ref<string | string[] | null>(null);
@@ -34,6 +35,10 @@ const formatDate = (value?: string) => {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '—' : dateFormat.format(date);
 };
+const headers = ['Nombre', 'Correo', 'Rol', 'Registro'];
+const tableRows = computed(() => rows.value.map(user => [
+  user.name, user.email, roleLabel[user.role], formatDate(user.createdAt),
+]));
 async function generate() {
   if (!canRead.value || busy.value) return;
   const from = desdeDia.value; const to = hastaDia.value;
@@ -52,6 +57,10 @@ async function generate() {
   } catch (e) {
     rows.value = []; error.value = errorMessage(e); generated.value = false;
   } finally { busy.value = false; }
+}
+function clear() {
+  desde.value = null; hasta.value = null; rows.value = []; total.value = 0;
+  error.value = ''; generated.value = false;
 }
 </script>
 <template>
@@ -83,6 +92,7 @@ async function generate() {
               <button class="button primary" :disabled="busy" @click="generate">
                 {{ busy ? 'Generando…' : 'Generar' }}
               </button>
+              <button class="button secondary" :disabled="busy" @click="clear">Limpiar filtros</button>
             </div>
           </section>
           <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -92,19 +102,7 @@ async function generate() {
               <div><small>Usuarios</small><strong>{{ total }}</strong></div>
             </section>
             <p v-if="!rows.length" class="panel empty">No hay usuarios en ese rango de fechas.</p>
-            <div v-else class="report-table-wrap">
-              <table class="report-table">
-                <thead><tr><th>Nombre</th><th>Correo</th><th>Rol</th><th>Registro</th></tr></thead>
-                <tbody>
-                  <tr v-for="user in rows" :key="user.id">
-                    <td>{{ user.name }}</td>
-                    <td>{{ user.email }}</td>
-                    <td>{{ roleLabel[user.role] }}</td>
-                    <td>{{ formatDate(user.createdAt) }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
+            <ReportTable v-else :headers="headers" :rows="tableRows"/>
           </template>
           <p v-else class="panel empty">Elige el rango de fechas y pulsa Generar.</p>
         </template>

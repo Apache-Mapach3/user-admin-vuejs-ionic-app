@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { ref, computed } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton,
   IonSelect, IonSelectOption,
@@ -7,12 +7,21 @@ import {
 import { useApplication, errorMessage } from '../../context';
 import { CONTINENTS, type ContinentName } from '../../../../domain/constants/country';
 import type { CountryResponse } from '../../../../application/dto/responses/country-responses';
+import ReportTable from './ReportTable.vue';
 const app = useApplication();
 const continent = ref<ContinentName | ''>('');
 const rows = ref<CountryResponse[]>([]);
 const totalPaises = ref(0); const totalHabitantes = ref(0);
 const busy = ref(false); const error = ref(''); const generated = ref(false);
 const number = new Intl.NumberFormat('es-CO');
+const headers = ['Nombre', 'Presidente', 'Habitantes', 'Idioma'];
+const numeric = [false, false, true, false];
+const tableRows = computed(() => rows.value.map(country => [
+  country.nombre,
+  country.presidente || 'Sin registrar',
+  number.format(country.numHabitantes),
+  country.idiomaPpal || 'Sin registrar',
+]));
 async function generate() {
   if (busy.value) return;
   busy.value = true; error.value = '';
@@ -27,6 +36,10 @@ async function generate() {
   } catch (e) {
     rows.value = []; error.value = errorMessage(e); generated.value = false;
   } finally { busy.value = false; }
+}
+function clear() {
+  continent.value = ''; rows.value = []; totalPaises.value = 0; totalHabitantes.value = 0;
+  error.value = ''; generated.value = false;
 }
 </script>
 <template>
@@ -51,6 +64,7 @@ async function generate() {
             <button class="button primary" :disabled="busy" @click="generate">
               {{ busy ? 'Generando…' : 'Generar' }}
             </button>
+            <button class="button secondary" :disabled="busy" @click="clear">Limpiar filtros</button>
           </div>
         </section>
         <p v-if="error" class="error" role="alert">{{ error }}</p>
@@ -61,21 +75,7 @@ async function generate() {
             <div><small>Habitantes</small><strong>{{ number.format(totalHabitantes) }}</strong></div>
           </section>
           <p v-if="!rows.length" class="panel empty">No hay países con ese filtro.</p>
-          <div v-else class="report-table-wrap">
-            <table class="report-table">
-              <thead>
-                <tr><th>Nombre</th><th>Presidente</th><th class="numeric">Habitantes</th><th>Idioma</th></tr>
-              </thead>
-              <tbody>
-                <tr v-for="country in rows" :key="country.id">
-                  <td>{{ country.nombre }}</td>
-                  <td>{{ country.presidente || 'Sin registrar' }}</td>
-                  <td class="numeric">{{ number.format(country.numHabitantes) }}</td>
-                  <td>{{ country.idiomaPpal || 'Sin registrar' }}</td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
+          <ReportTable v-else :headers="headers" :rows="tableRows" :numeric="numeric"/>
         </template>
         <p v-else class="panel empty">Elige un continente y pulsa Generar.</p>
       </main>
