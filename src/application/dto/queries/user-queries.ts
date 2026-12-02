@@ -8,3 +8,4 @@ export interface ListUsersQuery {
   createdTo?: string;
 }
 export interface UserDateReportQuery { createdFrom?: string; createdTo?: string }
+export interface UserStatusReportQuery { status?: UserStatus }

@@ -104,6 +104,9 @@ ion-select { min-height: 58px; font-size: 16px; width: 100%; --border-radius: 12
 .report-table th { background: #f0f5f1; font-size: 13px; letter-spacing: .4px; color: #42765f; }
 .report-table tr:last-child td { border-bottom: 0; }
 .report-table .numeric { text-align: right; }
+.date-field { display: grid; gap: 6px; flex: 1 1 200px; }
+.date-field > span { font-size: 14px; color: #5a7164; }
+ion-datetime-button::part(native) { min-height: 48px; border-radius: 12px; background: #fff; border: 1px solid #cdded2; padding: 0 14px; font-weight: 600; color: #173e35; }
 .account-links { display: grid; background: white; border: 1px solid #dde8df; border-radius: 18px; overflow: hidden; margin: 22px 0; }
 .account-links a { min-height: 56px; padding: 16px 20px; display: flex; justify-content: space-between; border-bottom: 1px solid #edf2ee; font-weight: 650; }
 form { display: grid; gap: 20px; }

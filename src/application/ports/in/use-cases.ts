@@ -12,7 +12,12 @@ import type {
   UpdateCountryCommand,
   DeleteCountryCommand,
 } from '../../dto/commands/country-commands';
-import type { GetUserQuery, ListUsersQuery, UserDateReportQuery } from '../../dto/queries/user-queries';
+import type {
+  GetUserQuery,
+  ListUsersQuery,
+  UserDateReportQuery,
+  UserStatusReportQuery,
+} from '../../dto/queries/user-queries';
 import type {
   GetCountryQuery,
   ListCountriesQuery,
@@ -49,7 +54,7 @@ export interface PasswordRecoveryUseCase {
   confirmReset(command: ConfirmPasswordResetCommand): Promise<void>;
 }
 export interface ReportUsersUseCase {
-  reportUsersByStatus(): Promise<UserStatusReport>;
+  reportUsersByStatus(query?: UserStatusReportQuery): Promise<UserStatusReport>;
   reportUsersByDate(query?: UserDateReportQuery): Promise<UserDateReport>;
 }
 export interface CreateCountryUseCase { createCountry(command: CreateCountryCommand): Promise<CountryResponse> }
