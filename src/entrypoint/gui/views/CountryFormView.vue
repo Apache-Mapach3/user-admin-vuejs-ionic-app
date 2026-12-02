@@ -128,13 +128,15 @@ async function submit() {
           <form v-else @submit.prevent="submit">
             <fieldset :disabled="busy || !admin || !loaded">
               <div class="field">
-                <IonInput v-model="nombre" label="Nombre del país" label-placement="stacked" fill="outline" :disabled="busy || !admin || !loaded"
-                  autocapitalize="words" enterkeyhint="next" required/>
+                <IonInput v-model="nombre" label="Nombre del país" label-placement="stacked"
+                  fill="outline" :disabled="busy || !admin || !loaded" autocapitalize="words"
+                  enterkeyhint="next" required/>
                 <p v-if="errors.nombre" class="field-error" role="alert">{{ errors.nombre }}</p>
               </div>
               <div class="field">
-                <IonInput v-model="presidente" label="Presidente" label-placement="stacked" fill="outline" :disabled="busy || !admin || !loaded"
-                  autocapitalize="words" enterkeyhint="next"/>
+                <IonInput v-model="presidente" label="Presidente" label-placement="stacked"
+                  fill="outline" :disabled="busy || !admin || !loaded" autocapitalize="words"
+                  enterkeyhint="next"/>
                 <p v-if="errors.presidente" class="field-error" role="alert">{{ errors.presidente }}</p>
               </div>
               <div class="field">
@@ -150,28 +152,33 @@ async function submit() {
                 <p v-if="errors.nombreHimno" class="field-error" role="alert">{{ errors.nombreHimno }}</p>
               </div>
               <div class="field">
-                <IonInput v-model="numHabitantes" label="Habitantes" label-placement="stacked" fill="outline" :disabled="busy || !admin || !loaded"
-                  type="number" inputmode="numeric" :min="0" step="1" enterkeyhint="next"/>
+                <IonInput v-model="numHabitantes" label="Habitantes" label-placement="stacked"
+                  fill="outline" :disabled="busy || !admin || !loaded" type="number"
+                  inputmode="numeric" :min="0" step="1" enterkeyhint="next"/>
                 <p v-if="errors.numHabitantes" class="field-error" role="alert">{{ errors.numHabitantes }}</p>
               </div>
               <div class="field">
                 <IonInput v-model="numDepartamentos" label="Departamentos" label-placement="stacked"
-                  fill="outline" :disabled="busy || !admin || !loaded" type="number" inputmode="numeric" :min="0" step="1" enterkeyhint="next"/>
+                  fill="outline" :disabled="busy || !admin || !loaded" type="number"
+                  inputmode="numeric" :min="0" step="1" enterkeyhint="next"/>
                 <p v-if="errors.numDepartamentos" class="field-error" role="alert">{{ errors.numDepartamentos }}</p>
               </div>
               <div class="field">
-                <IonInput v-model="numMunicipios" label="Municipios" label-placement="stacked" fill="outline" :disabled="busy || !admin || !loaded"
-                  type="number" inputmode="numeric" :min="0" step="1" enterkeyhint="next"/>
+                <IonInput v-model="numMunicipios" label="Municipios" label-placement="stacked"
+                  fill="outline" :disabled="busy || !admin || !loaded" type="number"
+                  inputmode="numeric" :min="0" step="1" enterkeyhint="next"/>
                 <p v-if="errors.numMunicipios" class="field-error" role="alert">{{ errors.numMunicipios }}</p>
               </div>
               <div class="field">
                 <IonInput v-model="idiomaPpal" label="Idioma principal" label-placement="stacked"
-                  fill="outline" :disabled="busy || !admin || !loaded" autocapitalize="sentences" enterkeyhint="next"/>
+                  fill="outline" :disabled="busy || !admin || !loaded" autocapitalize="sentences"
+                  enterkeyhint="next"/>
                 <p v-if="errors.idiomaPpal" class="field-error" role="alert">{{ errors.idiomaPpal }}</p>
               </div>
               <div class="field">
                 <IonInput v-model="numUniversidades" label="Universidades" label-placement="stacked"
-                  fill="outline" :disabled="busy || !admin || !loaded" type="number" inputmode="numeric" :min="0" step="1" enterkeyhint="next"/>
+                  fill="outline" :disabled="busy || !admin || !loaded" type="number"
+                  inputmode="numeric" :min="0" step="1" enterkeyhint="next"/>
                 <p v-if="errors.numUniversidades" class="field-error" role="alert">{{ errors.numUniversidades }}</p>
               </div>
               <div class="field">
@@ -183,8 +190,8 @@ async function submit() {
               </div>
               <div class="field">
                 <IonInput v-model="banderaUrl" label="URL de la bandera" label-placement="stacked"
-                  fill="outline" :disabled="busy || !admin || !loaded" type="url" inputmode="url" autocapitalize="off" :spellcheck="false"
-                  enterkeyhint="done"/>
+                  fill="outline" :disabled="busy || !admin || !loaded" type="url" inputmode="url"
+                  autocapitalize="off" :spellcheck="false" enterkeyhint="done"/>
                 <p class="field-hint">Opcional. Enlace a la imagen de la bandera.</p>
               </div>
               <p v-if="editing" class="field-hint break">Identificador: {{ id }}</p>
