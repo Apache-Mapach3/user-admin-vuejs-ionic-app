@@ -37,7 +37,7 @@ async function submit() {
       return;
     }
     if (editing.value) await app.update({ id: id.value, name: name.value, email: email.value, password: password.value || undefined, role: role.value, status: status.value });
-    else await app.create({ id: id.value, name: name.value, email: email.value, password: password.value, role: role.value });
+    else await app.create({ name: name.value, email: email.value, password: password.value, role: role.value, status: status.value });
     password.value = ''; success.value = true;
   } catch(e) { error.value = errorMessage(e); } finally { busy.value = false; }
 }

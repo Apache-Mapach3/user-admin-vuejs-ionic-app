@@ -63,7 +63,10 @@ export class UserApplicationService implements UserUseCases {
   }
 
   async create(c: CreateUserCommand) {
-    const user = new User(c.id, c.name, c.email, c.role, 'PENDING');
+    const isAdmin = this.session?.role === 'ADMIN';
+    const role = isAdmin ? c.role : 'MEMBER';
+    const status = isAdmin ? c.status ?? 'PENDING' : 'PENDING';
+    const user = new User(crypto.randomUUID(), c.name, c.email, role, status);
     return toUserResponse(await this.gateway.create(user, new UserPassword(c.password).value));
   }
 
