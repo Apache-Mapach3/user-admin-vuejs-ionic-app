@@ -100,14 +100,18 @@ create policy paises_delete on public.paises for delete to authenticated
 -- Las tablas nuevas no quedan expuestas a la API por defecto, así que se
 -- otorgan permisos explícitos. Las políticas RLS de arriba siguen limitando
 -- qué filas puede ver o modificar cada rol.
-grant usage on schema public to anon, authenticated;
+grant usage on schema public to anon, authenticated, service_role;
 grant select on public.paises to anon;
 grant select, insert, update, delete on public.usuarios, public.paises to authenticated;
+-- La función de alta usa este rol para fijar el rol y el estado del perfil.
+grant select, insert, update, delete on public.usuarios, public.paises to service_role;
 
 alter default privileges in schema public
   grant select on tables to anon;
 alter default privileges in schema public
   grant select, insert, update, delete on tables to authenticated;
+alter default privileges in schema public
+  grant select, insert, update, delete on tables to service_role;
 
 -- ---------- ELIMINAR USUARIO (solo ADMIN) ----------
 create or replace function public.admin_eliminar_usuario(uid uuid)

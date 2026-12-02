@@ -63,10 +63,9 @@ export class UserApplicationService implements UserUseCases {
   }
 
   async create(c: CreateUserCommand) {
-    const isAdmin = this.session?.role === 'ADMIN';
-    const role = isAdmin ? c.role : 'MEMBER';
-    const status = isAdmin ? c.status ?? 'PENDING' : 'PENDING';
-    const user = new User(crypto.randomUUID(), c.name, c.email, role, status);
+    // La función de borde valida al llamador y decide si aplica el rol y el estado;
+    // para un revisor siempre quedan MEMBER / PENDING.
+    const user = new User(crypto.randomUUID(), c.name, c.email, c.role, c.status ?? 'PENDING');
     return toUserResponse(await this.gateway.create(user, new UserPassword(c.password).value));
   }
 

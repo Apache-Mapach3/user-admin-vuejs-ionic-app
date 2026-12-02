@@ -58,7 +58,19 @@ Deno.serve(async (req) => {
       const cambios: Record<string, string> = {}
       if (ROLES.includes(role)) cambios.role = role
       if (ESTADOS.includes(status)) cambios.status = status
-      await admin.from('usuarios').update(cambios).eq('id', data.user.id)
+      let actualizado = false
+      for (let intento = 0; intento < 4 && !actualizado; intento++) {
+        const { data: filas, error: errorPerfil } = await admin
+          .from('usuarios').update(cambios).eq('id', data.user.id).select('id')
+        if (errorPerfil) {
+          return respuesta(500, { error: 'No se pudo asignar el rol o el estado al usuario' })
+        }
+        actualizado = Array.isArray(filas) && filas.length > 0
+        if (!actualizado) await new Promise((listo) => setTimeout(listo, 200))
+      }
+      if (!actualizado) {
+        return respuesta(500, { error: 'No se pudo asignar el rol o el estado al usuario' })
+      }
     }
 
     return respuesta(201, { id: data.user.id })
