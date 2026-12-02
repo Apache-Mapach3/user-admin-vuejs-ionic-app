@@ -5,11 +5,15 @@ const AuthView = () => import('./views/AuthView.vue');
 const HomeView = () => import('./views/HomeView.vue');
 const UsersView = () => import('./views/UsersView.vue');
 const UserFormView = () => import('./views/UserFormView.vue');
+const ForgotPasswordView = () => import('./views/ForgotPasswordView.vue');
+const ResetPasswordView = () => import('./views/ResetPasswordView.vue');
 const AccountView = () => import('./views/AccountView.vue');
 export function createAppRouter(app: UseCases) {
   const router = createRouter({ history: createWebHistory(), routes: [
     { path: '/login', component: AuthView, meta: { public: true } },
     { path: '/registro', component: UserFormView, meta: { public: true, register: true } },
+    { path: '/recuperar-clave', component: ForgotPasswordView, meta: { public: true } },
+    { path: '/restablecer-clave', component: ResetPasswordView, meta: { public: true } },
     { path: '/', component: HomeView },
     { path: '/cuenta', component: AccountView },
     { path: '/usuarios', component: UsersView },
