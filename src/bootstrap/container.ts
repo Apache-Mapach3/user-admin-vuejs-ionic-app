@@ -32,6 +32,6 @@ export const useCases: UseCases = {
   getCountry: query => countries.getCountry(query),
   updateCountry: command => countries.updateCountry(command),
   deleteCountry: command => countries.deleteCountry(command),
-  reportCountriesByContinent: () => countries.reportCountriesByContinent(),
+  reportCountriesByContinent: query => countries.reportCountriesByContinent(query),
   reportCountriesByPopulation: query => countries.reportCountriesByPopulation(query),
 };

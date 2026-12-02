@@ -9,6 +9,8 @@ const UserFormView = () => import('./views/UserFormView.vue');
 const CountriesView = () => import('./views/CountriesView.vue');
 const CountryFormView = () => import('./views/CountryFormView.vue');
 const ReportsView = () => import('./views/ReportsView.vue');
+const CountriesByContinentReport = () => import('./views/reports/CountriesByContinentReport.vue');
+const CountriesByPopulationReport = () => import('./views/reports/CountriesByPopulationReport.vue');
 const ForgotPasswordView = () => import('./views/ForgotPasswordView.vue');
 const ResetPasswordView = () => import('./views/ResetPasswordView.vue');
 const AccountView = () => import('./views/AccountView.vue');
@@ -27,6 +29,8 @@ export function createAppRouter(app: UseCases) {
     { path: '/paises/crear', component: CountryFormView, meta: { roles: ['ADMIN'] } },
     { path: '/paises/:id/editar', component: CountryFormView },
     { path: '/reportes', component: ReportsView },
+    { path: '/reportes/paises/continente', component: CountriesByContinentReport },
+    { path: '/reportes/paises/habitantes', component: CountriesByPopulationReport },
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ] });
   router.beforeEach((to: RouteLocationNormalized) => {

@@ -8,3 +8,4 @@ export interface ListCountriesQuery {
   maxHabitantes?: number;
 }
 export interface CountryPopulationReportQuery { minHabitantes?: number; maxHabitantes?: number }
+export interface CountryContinentReportQuery { continente?: ContinentName }

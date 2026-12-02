@@ -5,10 +5,14 @@ import type {
   UpdateCountryCommand,
   DeleteCountryCommand,
 } from '../dto/commands/country-commands';
-import type { GetCountryQuery, ListCountriesQuery, CountryPopulationReportQuery } from '../dto/queries/country-queries';
+import type {
+  GetCountryQuery,
+  ListCountriesQuery,
+  CountryPopulationReportQuery,
+  CountryContinentReportQuery,
+} from '../dto/queries/country-queries';
 import type { CountryContinentReport, CountryPopulationReport } from '../dto/responses/country-responses';
 import type { CountryInput } from '../../domain/model/Country';
-import { CONTINENTS } from '../../domain/constants/country';
 import { DomainError } from '../../domain/exceptions/errors';
 import {
   Continent,
@@ -82,20 +86,15 @@ export class CountryApplicationService implements CountryUseCases {
     await this.gateway.delete(requireId(command.id));
   }
 
-  async reportCountriesByContinent(): Promise<CountryContinentReport> {
-    const countries = await this.gateway.list();
-    const rows = CONTINENTS.map(continente => {
-      const group = countries.filter(country => country.continente === continente);
-      return {
-        continente,
-        total: group.length,
-        habitantes: group.reduce((sum, country) => sum + country.numHabitantes, 0),
-      };
+  async reportCountriesByContinent(query: CountryContinentReportQuery = {}): Promise<CountryContinentReport> {
+    const countries = await this.gateway.list({
+      continente: query.continente ? new Continent(query.continente).value : undefined,
     });
+    const rows = countries.map(toCountryResponse);
     return {
       rows,
-      totalPaises: countries.length,
-      totalHabitantes: rows.reduce((sum, row) => sum + row.habitantes, 0),
+      totalPaises: rows.length,
+      totalHabitantes: rows.reduce((sum, country) => sum + country.numHabitantes, 0),
     };
   }
 
@@ -103,10 +102,12 @@ export class CountryApplicationService implements CountryUseCases {
     const { from, to } = range(query.minHabitantes, query.maxHabitantes);
     const countries = await this.gateway.list({ minHabitantes: from, maxHabitantes: to });
     const rows = countries.map(toCountryResponse);
+    const totalUniversidades = rows.reduce((sum, country) => sum + country.numUniversidades, 0);
     return {
       rows,
       total: rows.length,
       totalHabitantes: rows.reduce((sum, row) => sum + row.numHabitantes, 0),
+      promedioUniversidades: rows.length ? totalUniversidades / rows.length : 0,
     };
   }
 }
