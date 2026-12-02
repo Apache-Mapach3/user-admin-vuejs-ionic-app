@@ -33,6 +33,8 @@ ion-content { --padding-start: env(safe-area-inset-left, 0px); --padding-end: en
 .eyebrow { font-size: 11px; font-weight: 800; letter-spacing: 1.6px; color: #42765f; margin: 0; }
 .muted, small, .field-hint { color: #5a7164; }
 .field-hint { font-size: 14px; }
+.field { display: grid; gap: 6px; }
+.field-error { color: #962a32; font-size: 14px; margin: 0; }
 .break { overflow-wrap: anywhere; }
 .panel { background: #fff; padding: 20px; border: 1px solid #dde8df; border-radius: 20px; margin-bottom: 16px; box-shadow: 0 4px 16px #173e3505; min-width: 0; }
 .button { min-height: 48px; padding: 12px 18px; border-radius: 12px; border: 1px solid transparent; display: inline-flex; align-items: center; justify-content: center; gap: 8px; font-weight: 700; font-size: 16px; line-height: 22px; text-align: center; }
