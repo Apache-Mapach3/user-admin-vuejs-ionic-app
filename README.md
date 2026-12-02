@@ -127,6 +127,34 @@ npx supabase functions deploy admin-crear-usuario
 No hay que configurar secretos: Supabase inyecta `SUPABASE_URL`, `SUPABASE_ANON_KEY`
 y `SUPABASE_SERVICE_ROLE_KEY` en la función.
 
+### Países
+
+Todas las cuentas activas pueden consultar el listado y el detalle de un país.
+Solo el rol `ADMIN` crea, edita y elimina; las políticas de la base de datos
+aplican la misma regla aunque se llame a la API directamente.
+
+| Campo | Tipo | Obligatorio |
+|---|---|:---:|
+| Nombre | Texto (máximo 100 caracteres) | Sí |
+| Presidente | Texto | No |
+| Continente | Lista | Sí |
+| Nombre del himno | Texto | No |
+| Habitantes | Entero mayor o igual a 0 | Sí |
+| Departamentos | Entero mayor o igual a 0 | Sí |
+| Municipios | Entero mayor o igual a 0 | Sí |
+| Idioma principal | Texto | No |
+| Universidades | Entero mayor o igual a 0 | Sí |
+| Tipo de democracia | Lista | Sí |
+| URL de la bandera | Texto | No |
+
+Continentes válidos: América, Europa, Asia, África, Oceanía y Antártida.
+Tipos de democracia válidos: Presidencialista, Parlamentaria,
+Semipresidencialista, Monarquía constitucional, Unipartidista y Otra.
+
+El nombre es único: si ya existe, la app muestra "Ya existe un país con ese
+nombre". El listado permite buscar por nombre, presidente o idioma y filtrar por
+continente.
+
 ## Backend con Supabase
 
 La aplicación se comunica directamente con Supabase mediante `@supabase/supabase-js`.
