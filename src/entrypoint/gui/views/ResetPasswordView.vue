@@ -39,14 +39,25 @@ async function submit() {
     <p class="muted">Escribe el código de 6 dígitos que llegó a tu correo y elige una contraseña nueva.</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form @submit.prevent="submit">
-      <IonInput v-model="email" label="Correo electrónico" label-placement="stacked" fill="outline" type="email" inputmode="email" autocomplete="email" autocapitalize="off" :spellcheck="false" enterkeyhint="next" required />
-      <IonInput :value="code" label="Código de verificación" label-placement="stacked" fill="outline" type="text" inputmode="numeric" autocomplete="one-time-code" :maxlength="6" enterkeyhint="next" @ionInput="onCodeInput" required />
-      <IonInput v-model="password" label="Nueva contraseña" label-placement="stacked" fill="outline" type="password" autocomplete="new-password" :minlength="8" enterkeyhint="next" required><IonInputPasswordToggle slot="end"/></IonInput>
-      <IonInput v-model="confirmPassword" label="Confirmar contraseña" label-placement="stacked" fill="outline" type="password" autocomplete="new-password" :minlength="8" enterkeyhint="go" required><IonInputPasswordToggle slot="end"/></IonInput>
+      <IonInput v-model="email" label="Correo electrónico" label-placement="stacked" fill="outline" type="email"
+        inputmode="email" autocomplete="email" autocapitalize="off" :spellcheck="false" enterkeyhint="next"
+        required />
+      <IonInput :value="code" label="Código de verificación" label-placement="stacked" fill="outline" type="text"
+        inputmode="numeric" autocomplete="one-time-code" :maxlength="6" enterkeyhint="next"
+        @ionInput="onCodeInput" required />
+      <IonInput v-model="password" label="Nueva contraseña" label-placement="stacked" fill="outline"
+        type="password" autocomplete="new-password" :minlength="8" enterkeyhint="next" required>
+        <IonInputPasswordToggle slot="end"/>
+      </IonInput>
+      <IonInput v-model="confirmPassword" label="Confirmar contraseña" label-placement="stacked" fill="outline"
+        type="password" autocomplete="new-password" :minlength="8" enterkeyhint="go" required>
+        <IonInputPasswordToggle slot="end"/>
+      </IonInput>
       <p class="field-hint">Usa al menos 8 caracteres.</p>
       <button class="button primary full" :disabled="busy">{{ busy ? 'Guardando…' : 'Cambiar contraseña' }}</button>
     </form>
-    <RouterLink :to="{ path: '/recuperar-clave', query: { email } }" class="text-link">Solicitar otro código</RouterLink>
+    <RouterLink :to="{ path: '/recuperar-clave', query: { email } }" class="text-link">Solicitar otro
+      código</RouterLink>
     <RouterLink to="/login" class="text-link">Volver a iniciar sesión</RouterLink>
     <p class="security">El código vence después de un tiempo; si expira, solicita uno nuevo.</p>
   </main>

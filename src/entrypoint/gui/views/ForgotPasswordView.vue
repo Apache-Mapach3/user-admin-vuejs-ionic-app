@@ -30,10 +30,13 @@ async function submit() {
   <main class="auth-card">
     <div class="brand"><Hexagon :size="32"/> Países<span>.</span></div>
     <p class="eyebrow">RECUPERAR ACCESO</p><h1>Te enviamos un código.</h1>
-    <p class="muted">Escribe el correo con el que creaste tu cuenta. Si está registrado, recibirás un código de 6 dígitos.</p>
+    <p class="muted">Escribe el correo con el que creaste tu cuenta. Si está registrado, recibirás un código
+      de 6 dígitos.</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form @submit.prevent="submit">
-      <IonInput v-model="email" label="Correo electrónico" label-placement="stacked" fill="outline" type="email" inputmode="email" autocomplete="email" autocapitalize="off" :spellcheck="false" enterkeyhint="send" required />
+      <IonInput v-model="email" label="Correo electrónico" label-placement="stacked" fill="outline" type="email"
+        inputmode="email" autocomplete="email" autocapitalize="off" :spellcheck="false" enterkeyhint="send"
+        required />
       <button class="button primary full" :disabled="busy">{{ busy ? 'Enviando…' : 'Enviar código' }}</button>
     </form>
     <RouterLink to="/login" class="text-link">Volver a iniciar sesión</RouterLink>
