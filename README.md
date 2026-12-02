@@ -155,6 +155,28 @@ El nombre es único: si ya existe, la app muestra "Ya existe un país con ese
 nombre". El listado permite buscar por nombre, presidente o idioma y filtrar por
 continente.
 
+## Reportes
+
+La pestaña Reportes reúne cuatro consultas parametrizadas. Los filtros se envían a
+Supabase a través de los casos de uso, nunca desde la vista. Cada reporte tiene los
+botones Generar y Limpiar filtros, estados de carga, vacío y error, y una tabla con
+scroll horizontal.
+
+| Reporte | Parámetros | Columnas | Totales |
+|---|---|---|---|
+| Países por continente | Continente (opcional) | Nombre, presidente, habitantes, idioma | Cantidad de países y suma de habitantes |
+| Países por habitantes | Habitantes mínimo y máximo (opcionales) | Nombre, continente, habitantes, universidades | Cantidad y promedio de universidades |
+| Usuarios por estado | Estado (opcional) | Nombre, correo, rol, estado | Cantidad de usuarios |
+| Usuarios por fecha | Fecha desde y hasta (opcionales) | Nombre, correo, rol, fecha de registro | Cantidad de usuarios |
+
+En el reporte por habitantes el mínimo no puede superar al máximo, y en el de
+fechas la fecha inicial no puede ser posterior a la final; en ambos casos la app
+avisa antes de consultar. La fecha final incluye todo el día (hasta las 23:59:59).
+
+Los reportes de países están disponibles para cualquier cuenta activa. Los de
+usuarios solo se muestran a `ADMIN` y `REVIEWER`, y las políticas de la base de
+datos impiden que `MEMBER` consulte esas filas.
+
 ## Backend con Supabase
 
 La aplicación se comunica directamente con Supabase mediante `@supabase/supabase-js`.

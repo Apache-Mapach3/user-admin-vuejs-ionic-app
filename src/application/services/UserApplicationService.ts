@@ -11,7 +11,7 @@ import type {
   RequestPasswordResetCommand,
   ConfirmPasswordResetCommand,
 } from '../dto/commands/user-commands';
-import type { GetUserQuery, ListUsersQuery, UserDateReportQuery } from '../dto/queries/user-queries';
+import type { GetUserQuery, ListUsersQuery, UserDateReportQuery, UserStatusReportQuery } from '../dto/queries/user-queries';
 import type { UserStatusReport, UserDateReport, SessionResponse } from '../dto/responses/user-responses';
 import { User } from '../../domain/model/User';
 import { UserEmail, UserId, UserName, UserPassword } from '../../domain/valueobjects/user-values';
@@ -112,10 +112,12 @@ export class UserApplicationService implements UserUseCases {
     await this.auth.updatePassword(password);
   }
 
-  async reportUsersByStatus(): Promise<UserStatusReport> {
-    const users = (await this.gateway.list()).map(toUserResponse);
-    const rows = USER_STATUSES.map(status => ({ status, total: users.filter(u => u.status === status).length }));
-    return { rows, total: users.length };
+  async reportUsersByStatus(query: UserStatusReportQuery = {}): Promise<UserStatusReport> {
+    if (query.status && !USER_STATUSES.includes(query.status)) {
+      throw new DomainError('El estado seleccionado no es válido.');
+    }
+    const users = (await this.gateway.list({ status: query.status })).map(toUserResponse);
+    return { rows: users, total: users.length };
   }
 
   async reportUsersByDate(query: UserDateReportQuery = {}): Promise<UserDateReport> {

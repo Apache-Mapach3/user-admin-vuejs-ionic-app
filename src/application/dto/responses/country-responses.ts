@@ -16,10 +16,14 @@ export interface CountryResponse {
   longitud?: number;
   banderaUrl?: string;
 }
-export interface CountryContinentReportRow { continente: ContinentName; total: number; habitantes: number }
 export interface CountryContinentReport {
-  rows: CountryContinentReportRow[];
+  rows: CountryResponse[];
   totalPaises: number;
   totalHabitantes: number;
 }
-export interface CountryPopulationReport { rows: CountryResponse[]; total: number; totalHabitantes: number }
+export interface CountryPopulationReport {
+  rows: CountryResponse[];
+  total: number;
+  totalHabitantes: number;
+  promedioUniversidades: number;
+}

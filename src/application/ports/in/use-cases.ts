@@ -12,11 +12,17 @@ import type {
   UpdateCountryCommand,
   DeleteCountryCommand,
 } from '../../dto/commands/country-commands';
-import type { GetUserQuery, ListUsersQuery, UserDateReportQuery } from '../../dto/queries/user-queries';
+import type {
+  GetUserQuery,
+  ListUsersQuery,
+  UserDateReportQuery,
+  UserStatusReportQuery,
+} from '../../dto/queries/user-queries';
 import type {
   GetCountryQuery,
   ListCountriesQuery,
   CountryPopulationReportQuery,
+  CountryContinentReportQuery,
 } from '../../dto/queries/country-queries';
 import type {
   UserResponse,
@@ -48,7 +54,7 @@ export interface PasswordRecoveryUseCase {
   confirmReset(command: ConfirmPasswordResetCommand): Promise<void>;
 }
 export interface ReportUsersUseCase {
-  reportUsersByStatus(): Promise<UserStatusReport>;
+  reportUsersByStatus(query?: UserStatusReportQuery): Promise<UserStatusReport>;
   reportUsersByDate(query?: UserDateReportQuery): Promise<UserDateReport>;
 }
 export interface CreateCountryUseCase { createCountry(command: CreateCountryCommand): Promise<CountryResponse> }
@@ -57,7 +63,7 @@ export interface GetCountryUseCase { getCountry(query: GetCountryQuery): Promise
 export interface UpdateCountryUseCase { updateCountry(command: UpdateCountryCommand): Promise<CountryResponse> }
 export interface DeleteCountryUseCase { deleteCountry(command: DeleteCountryCommand): Promise<void> }
 export interface ReportCountriesUseCase {
-  reportCountriesByContinent(): Promise<CountryContinentReport>;
+  reportCountriesByContinent(query?: CountryContinentReportQuery): Promise<CountryContinentReport>;
   reportCountriesByPopulation(query?: CountryPopulationReportQuery): Promise<CountryPopulationReport>;
 }
 
