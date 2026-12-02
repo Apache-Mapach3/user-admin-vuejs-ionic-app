@@ -31,7 +31,12 @@ import type {
 } from '../../dto/responses/country-responses';
 
 export interface LoginUseCase { login(command: LoginCommand): Promise<SessionResponse> }
-export interface SessionUseCase { currentSession(): SessionResponse | null; logout(): void }
+export interface SessionUseCase {
+  currentSession(): SessionResponse | null;
+  restoreSession(): Promise<SessionResponse | null>;
+  clearSession(): void;
+  logout(): void;
+}
 export interface CreateUserUseCase { create(command: CreateUserCommand): Promise<UserResponse> }
 export interface ListUsersUseCase { list(query?: ListUsersQuery): Promise<UserResponse[]> }
 export interface GetUserUseCase { get(query: GetUserQuery): Promise<UserResponse> }

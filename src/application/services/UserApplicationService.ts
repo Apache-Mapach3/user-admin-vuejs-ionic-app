@@ -1,7 +1,7 @@
 import type { UserUseCases } from '../ports/in/use-cases';
 import type { UserGateway, UserFilter } from '../../domain/ports/out/UserGateway';
 import type { AuthGateway } from '../../domain/ports/out/AuthGateway';
-import type { SessionStore } from '../../domain/ports/out/SessionStore';
+import type { Session } from '../../domain/model/Session';
 import type {
   LoginCommand,
   CreateUserCommand,
@@ -12,7 +12,7 @@ import type {
   ConfirmPasswordResetCommand,
 } from '../dto/commands/user-commands';
 import type { GetUserQuery, ListUsersQuery, UserDateReportQuery } from '../dto/queries/user-queries';
-import type { UserStatusReport, UserDateReport } from '../dto/responses/user-responses';
+import type { UserStatusReport, UserDateReport, SessionResponse } from '../dto/responses/user-responses';
 import { User } from '../../domain/model/User';
 import { UserEmail, UserId, UserName, UserPassword } from '../../domain/valueobjects/user-values';
 import { USER_STATUSES } from '../../domain/constants/user';
@@ -26,28 +26,41 @@ const parseDate = (value: string | undefined, message: string) => {
   return time;
 };
 
+const toSessionResponse = (session: Session): SessionResponse => ({
+  userId: session.userId,
+  role: session.role,
+  expiresAt: session.expiresAt,
+});
+
 export class UserApplicationService implements UserUseCases {
-  constructor(
-    private readonly gateway: UserGateway,
-    private readonly auth: AuthGateway,
-    private readonly sessions: SessionStore,
-  ) {}
+  private session: Session | null = null;
+
+  constructor(private readonly gateway: UserGateway, private readonly auth: AuthGateway) {}
 
   async login(command: LoginCommand) {
     const email = new UserEmail(command.email).value;
     if (!command.password.trim()) throw new DomainError('Ingresa tu contraseña.');
     const session = await this.auth.signIn(email, command.password);
-    this.sessions.save(session);
-    return { userId: session.userId, role: session.role, expiresAt: session.expiresAt };
+    this.session = session;
+    return toSessionResponse(session);
   }
 
   currentSession() {
-    const session = this.sessions.get();
-    if (!session) return null;
-    return { userId: session.userId, role: session.role, expiresAt: session.expiresAt };
+    return this.session ? toSessionResponse(this.session) : null;
   }
 
-  logout() { this.sessions.clear(); }
+  async restoreSession() {
+    const session = await this.auth.restoreSession();
+    this.session = session;
+    return session ? toSessionResponse(session) : null;
+  }
+
+  clearSession() { this.session = null; }
+
+  logout() {
+    this.session = null;
+    void this.auth.signOut().catch(() => undefined);
+  }
 
   async create(c: CreateUserCommand) {
     const user = new User(c.id, c.name, c.email, c.role, 'PENDING');
