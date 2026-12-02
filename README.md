@@ -134,7 +134,7 @@ adaptadores.
 3. **Inicio de sesión** (`/login`): Supabase valida las credenciales y la app consulta
    el rol y el estado del perfil antes de abrir la sesión.
 4. **Recuperación** (`/recuperar-clave` y `/restablecer-clave`): Supabase envía un
-   código de 6 dígitos al correo, la app lo verifica y permite elegir una contraseña
+   código de verificación al correo, la app lo verifica y permite elegir una contraseña
    nueva.
 
 La recuperación usa un código en lugar de un enlace porque los enlaces profundos

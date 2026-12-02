@@ -31,7 +31,7 @@ async function submit() {
     <div class="brand"><Hexagon :size="32"/> Países<span>.</span></div>
     <p class="eyebrow">RECUPERAR ACCESO</p><h1>Te enviamos un código.</h1>
     <p class="muted">Escribe el correo con el que creaste tu cuenta. Si está registrado, recibirás un código
-      de 6 dígitos.</p>
+      de verificación.</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form @submit.prevent="submit">
       <IonInput v-model="email" label="Correo electrónico" label-placement="stacked" fill="outline" type="email"

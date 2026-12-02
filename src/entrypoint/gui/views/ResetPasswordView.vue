@@ -12,7 +12,7 @@ const code = ref(''); const password = ref(''); const confirmPassword = ref('');
 const busy = ref(false); const error = ref('');
 function onCodeInput(event: CustomEvent) {
   const value = (event.detail as { value?: string | null }).value ?? '';
-  const clean = value.replace(/\D/g, '').slice(0, 6);
+  const clean = value.replace(/\D/g, '').slice(0, 10);
   code.value = clean;
   const input = event.target as { value?: string | null };
   if (input.value !== clean) input.value = clean;
@@ -22,7 +22,7 @@ async function submit() {
   busy.value = true; error.value = '';
   try {
     const address = new UserEmail(email.value).value;
-    if (!/^\d{6}$/.test(code.value)) throw new Error('Ingresa el código de 6 dígitos.');
+    if (!/^\d{6,10}$/.test(code.value)) throw new Error('Ingresa el código de 6 a 10 dígitos.');
     if (password.value !== confirmPassword.value) throw new Error('Las contraseñas no coinciden.');
     const newPassword = new UserPassword(password.value).value;
     await app.confirmReset({ email: address, code: code.value, newPassword });
@@ -36,14 +36,14 @@ async function submit() {
     <div class="brand"><Hexagon :size="32"/> Países<span>.</span></div>
     <p class="eyebrow">NUEVA CONTRASEÑA</p><h1>Restablece tu clave.</h1>
     <p v-if="sent" class="notice" role="status">Si el correo está registrado, recibirás un código.</p>
-    <p class="muted">Escribe el código de 6 dígitos que llegó a tu correo y elige una contraseña nueva.</p>
+    <p class="muted">Escribe el código de verificación que llegó a tu correo y elige una contraseña nueva.</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form @submit.prevent="submit">
       <IonInput v-model="email" label="Correo electrónico" label-placement="stacked" fill="outline" type="email"
         inputmode="email" autocomplete="email" autocapitalize="off" :spellcheck="false" enterkeyhint="next"
         required />
       <IonInput :value="code" label="Código de verificación" label-placement="stacked" fill="outline" type="text"
-        inputmode="numeric" autocomplete="one-time-code" :maxlength="6" enterkeyhint="next"
+        inputmode="numeric" autocomplete="one-time-code" :maxlength="10" enterkeyhint="next"
         @ionInput="onCodeInput" required />
       <IonInput v-model="password" label="Nueva contraseña" label-placement="stacked" fill="outline"
         type="password" autocomplete="new-password" :minlength="8" enterkeyhint="next" required>
