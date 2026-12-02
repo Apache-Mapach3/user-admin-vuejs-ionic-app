@@ -1,5 +1,6 @@
 import type { CountryGateway, CountryFilter } from '../../domain/ports/out/CountryGateway';
 import type { Country, CountryInput } from '../../domain/model/Country';
+import { ApiError } from '../../domain/exceptions/errors';
 import type { CountryRow } from '../dto/country-rows';
 import { fromCountryRow, toCountryPayload } from '../mapper/CountryRowMapper';
 import { supabase } from './SupabaseClient';
@@ -13,7 +14,11 @@ export class SupabaseCountryAdapter implements CountryGateway {
   async list(filter: CountryFilter = {}): Promise<Country[]> {
     let query = supabase.from('paises').select(COUNTRY_COLUMNS).order('nombre', { ascending: true });
     const term = filter.search?.trim().replace(/[,()%]/g, '');
-    if (term) query = query.ilike('nombre', `%${term}%`);
+    if (term) {
+      query = query.or(
+        `nombre.ilike.%${term}%,presidente.ilike.%${term}%,idioma_ppal.ilike.%${term}%`,
+      );
+    }
     if (filter.continente) query = query.eq('continente', filter.continente);
     if (filter.minHabitantes !== undefined) query = query.gte('num_habitantes', filter.minHabitantes);
     if (filter.maxHabitantes !== undefined) query = query.lte('num_habitantes', filter.maxHabitantes);
@@ -34,7 +39,10 @@ export class SupabaseCountryAdapter implements CountryGateway {
       .insert(toCountryPayload(input))
       .select(COUNTRY_COLUMNS)
       .single();
-    if (error) throw translateSupabaseError(error);
+    if (error) {
+      if (error.code === '23505') throw new ApiError('Ya existe un país con ese nombre.', 409);
+      throw translateSupabaseError(error);
+    }
     return fromCountryRow(data as CountryRow);
   }
 
@@ -45,7 +53,10 @@ export class SupabaseCountryAdapter implements CountryGateway {
       .eq('id', id)
       .select(COUNTRY_COLUMNS)
       .single();
-    if (error) throw translateSupabaseError(error);
+    if (error) {
+      if (error.code === '23505') throw new ApiError('Ya existe un país con ese nombre.', 409);
+      throw translateSupabaseError(error);
+    }
     return fromCountryRow(data as CountryRow);
   }
 

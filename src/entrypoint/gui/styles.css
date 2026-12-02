@@ -77,6 +77,15 @@ ion-select { min-height: 58px; font-size: 16px; width: 100%; --border-radius: 12
 .badges { display: flex; gap: 8px; flex-wrap: wrap; margin: 18px 0; }
 .card-actions { display: flex; gap: 10px; }
 .card-actions .button { flex: 1; padding-inline: 12px; }
+.country-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(min(100%, 285px), 1fr)); }
+.country-card { margin: 0; display: flex; flex-direction: column; }
+.country-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.country-heading h2 { margin: 0; font-size: 20px; overflow-wrap: anywhere; }
+.country-facts { display: grid; gap: 12px; margin: 18px 0; }
+.country-facts div { display: flex; justify-content: space-between; gap: 12px; border-bottom: 1px solid #edf2ee; padding-bottom: 8px; }
+.country-facts dt { color: #5a7164; font-size: 14px; }
+.country-facts dd { margin: 0; font-weight: 650; text-align: right; overflow-wrap: anywhere; }
+.country-card .card-actions { margin-top: auto; }
 .account-links { display: grid; background: white; border: 1px solid #dde8df; border-radius: 18px; overflow: hidden; margin: 22px 0; }
 .account-links a { min-height: 56px; padding: 16px 20px; display: flex; justify-content: space-between; border-bottom: 1px solid #edf2ee; font-weight: 650; }
 form { display: grid; gap: 20px; }
