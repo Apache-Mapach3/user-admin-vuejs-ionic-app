@@ -39,7 +39,7 @@ separar las reglas de negocio de la interfaz y de los servicios externos.
 src/
 ├── domain/          Entidades, value objects, puertos y errores del negocio.
 ├── application/     Casos de uso, DTOs y servicios de aplicación.
-├── adapters/        Implementaciones de HTTP, almacenamiento y mapeadores.
+├── adapters/        Supabase, almacenamiento y mapeadores.
 ├── bootstrap/       Ensamblado de dependencias y arranque nativo.
 └── entrypoint/gui/  Vistas, rutas, contexto de Vue y estilos.
 
@@ -48,7 +48,7 @@ ios/                 Proyecto nativo de iOS.
 assets/              Recursos de ícono y pantalla de carga.
 public/              Archivos públicos de la aplicación web.
 scripts/             Scripts de apoyo para generar recursos nativos.
-supabase/            Configuración y funciones del backend (próximamente).
+supabase/            Esquema SQL, funciones y guía del backend.
 ```
 
 ## Arquitectura
@@ -125,6 +125,25 @@ usa en la app.
 Preferences no cifra la información en el dispositivo. Si se requiere cifrado
 nativo, se puede reemplazar por un plugin de almacenamiento seguro sin cambiar los
 adaptadores.
+
+### Autenticación y recuperación de contraseña
+
+1. **Registro** (`/registro`): crea la cuenta en Supabase Auth con nombre, correo y
+   contraseña. El perfil queda en estado `PENDING` y todavía no puede iniciar sesión.
+2. **Activación**: un administrador cambia el estado a `ACTIVE` en la tabla `usuarios`.
+3. **Inicio de sesión** (`/login`): Supabase valida las credenciales y la app consulta
+   el rol y el estado del perfil antes de abrir la sesión.
+4. **Recuperación** (`/recuperar-clave` y `/restablecer-clave`): Supabase envía un
+   código de verificación al correo, la app lo verifica y permite elegir una contraseña
+   nueva.
+
+La recuperación usa un código en lugar de un enlace porque los enlaces profundos
+requieren configuración adicional en Android e iOS, mientras que el código funciona
+igual en web y en el dispositivo. La plantilla del correo debe incluir `{{ .Token }}`
+(ver `supabase/README.md`) y el SMTP debe estar configurado.
+
+Por privacidad, la pantalla de solicitud siempre responde "Si el correo está
+registrado, recibirás un código", exista o no la cuenta.
 
 ### Variables de entorno
 

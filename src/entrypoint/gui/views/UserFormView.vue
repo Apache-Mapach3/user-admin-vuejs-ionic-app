@@ -6,14 +6,14 @@ import { useApplication, errorMessage, roleLabel, statusLabel } from '../context
 import { USER_ROLES, USER_STATUSES, type UserRole, type UserStatus } from '../../../domain/constants/user';
 const app = useApplication(); const route = useRoute(); const router = useRouter();
 const register = computed(() => !!route.meta.register); const editing = computed(() => typeof route.params.id === 'string');
-const id = ref(''); const name = ref(''); const email = ref(''); const password = ref(''); const role = ref<UserRole>('MEMBER'); const status = ref<UserStatus>('PENDING');
+const id = ref(''); const name = ref(''); const email = ref(''); const password = ref(''); const confirmPassword = ref(''); const role = ref<UserRole>('MEMBER'); const status = ref<UserStatus>('PENDING');
 const busy = ref(false); const loading = ref(false); const error = ref(''); const success = ref(false); const loaded = ref(false);
 const canEdit = computed(() => !editing.value || app.currentSession()?.role === 'ADMIN');
 let revision = 0;
 async function enter() {
   const current = ++revision;
   id.value = editing.value ? String(route.params.id) : crypto.randomUUID();
-  name.value = ''; email.value = ''; password.value = ''; role.value = 'MEMBER'; status.value = 'PENDING';
+  name.value = ''; email.value = ''; password.value = ''; confirmPassword.value = ''; role.value = 'MEMBER'; status.value = 'PENDING';
   error.value = ''; success.value = false; loaded.value = !editing.value; loading.value = editing.value;
   if (!editing.value) return;
   try {
@@ -24,13 +24,19 @@ async function enter() {
   finally { if (current === revision) loading.value = false; }
 }
 onIonViewWillEnter(enter);
-onIonViewWillLeave(() => { revision++; password.value = ''; });
+onIonViewWillLeave(() => { revision++; password.value = ''; confirmPassword.value = ''; });
 async function submit() {
   if (!canEdit.value || !loaded.value || busy.value) return;
   busy.value = true; error.value = '';
   try {
+    if (register.value) {
+      if (password.value !== confirmPassword.value) throw new Error('Las contraseñas no coinciden.');
+      await app.register({ name: name.value, email: email.value, password: password.value });
+      password.value = ''; confirmPassword.value = '';
+      await router.replace({ path: '/login', query: { registered: '1' } });
+      return;
+    }
     if (editing.value) await app.update({ id: id.value, name: name.value, email: email.value, password: password.value || undefined, role: role.value, status: status.value });
-    else if (register.value) await app.register({ name: name.value, email: email.value, password: password.value });
     else await app.create({ id: id.value, name: name.value, email: email.value, password: password.value, role: role.value });
     password.value = ''; success.value = true;
   } catch(e) { error.value = errorMessage(e); } finally { busy.value = false; }
@@ -48,11 +54,12 @@ async function submit() {
 <IonInput v-model="name" label="Nombre completo" label-placement="stacked" fill="outline" autocomplete="name" autocapitalize="words" enterkeyhint="next" :minlength="3" :disabled="busy || !canEdit || !loaded" required/>
 <IonInput v-model="email" label="Correo electrónico" label-placement="stacked" fill="outline" type="email" inputmode="email" autocomplete="email" autocapitalize="off" :spellcheck="false" enterkeyhint="next" :disabled="busy || !canEdit || !loaded" required/>
 <IonInput v-if="canEdit" v-model="password" :label="editing ? 'Nueva contraseña (opcional)' : 'Contraseña'" label-placement="stacked" fill="outline" type="password" autocomplete="new-password" :minlength="8" :required="!editing" :disabled="busy || !loaded"><IonInputPasswordToggle slot="end"/></IonInput>
+<IonInput v-if="register" v-model="confirmPassword" label="Confirmar contraseña" label-placement="stacked" fill="outline" type="password" autocomplete="new-password" :minlength="8" enterkeyhint="go" :disabled="busy || !loaded" required><IonInputPasswordToggle slot="end"/></IonInput>
 <p v-if="canEdit" class="field-hint">{{ editing ? 'Déjala vacía para conservar la contraseña actual.' : 'Usa al menos 8 caracteres.' }}</p>
 <IonSelect v-if="!register" v-model="role" label="Rol de acceso" label-placement="stacked" fill="outline" interface="alert" :disabled="busy || !canEdit || !loaded"><IonSelectOption v-for="r in USER_ROLES" :key="r" :value="r">{{ roleLabel[r] }}</IonSelectOption></IonSelect>
 <IonSelect v-if="editing" v-model="status" label="Estado" label-placement="stacked" fill="outline" interface="alert" :disabled="busy || !canEdit || !loaded"><IonSelectOption v-for="s in USER_STATUSES" :key="s" :value="s">{{ statusLabel[s] }}</IonSelectOption></IonSelect>
 <p v-if="!register" class="field-hint break">Identificador: {{ id }}</p>
-<button v-if="canEdit" class="button primary full" :disabled="busy || !loaded">{{ busy ? 'Guardando…' : editing ? 'Guardar cambios' : 'Crear usuario' }}</button>
+<button v-if="canEdit" class="button primary full" :disabled="busy || !loaded">{{ busy ? 'Guardando…' : editing ? 'Guardar cambios' : register ? 'Crear cuenta' : 'Crear usuario' }}</button>
 </fieldset>
 <p v-if="!canEdit" class="notice" role="alert">Tu rol permite consultar este usuario. Solo un administrador puede modificarlo.</p>
 <RouterLink :to="register ? '/login' : '/usuarios'" class="button secondary full">Cancelar</RouterLink>

@@ -24,13 +24,16 @@ async function submit() {
     <p class="eyebrow">EL MUNDO, MÁS CERCA</p><h1>Qué bueno verte de nuevo.</h1>
     <p class="muted">Inicia sesión en tu espacio de trabajo.</p>
     <p v-if="route.query.expired" class="notice" role="alert">Tu sesión venció. Inicia sesión nuevamente.</p>
+    <p v-if="route.query.registered" class="notice" role="status">Cuenta creada. Un administrador debe activarla antes de que puedas ingresar.</p>
+    <p v-if="route.query.reset" class="notice" role="status">Contraseña actualizada. Inicia sesión con tu nueva clave.</p>
     <p v-if="error" class="error" role="alert">{{ error }}</p>
     <form @submit.prevent="submit">
       <IonInput v-model="email" label="Correo electrónico" label-placement="stacked" fill="outline" type="email" inputmode="email" autocomplete="username" autocapitalize="off" :spellcheck="false" enterkeyhint="next" required />
       <IonInput v-model="password" label="Contraseña" label-placement="stacked" fill="outline" type="password" autocomplete="current-password" enterkeyhint="go" required><IonInputPasswordToggle slot="end"/></IonInput>
       <button class="button primary full" :disabled="busy">{{ busy ? 'Iniciando sesión…' : 'Iniciar sesión' }}</button>
     </form>
-    <RouterLink to="/registro" class="text-link">Crear una cuenta</RouterLink>
+    <RouterLink to="/recuperar-clave" class="text-link">¿Olvidaste tu contraseña?</RouterLink>
+    <RouterLink to="/registro" class="text-link">Crear cuenta</RouterLink>
     <p class="security">Tus países, en cualquier lugar.</p>
   </main>
 </IonContent></IonPage></template>
