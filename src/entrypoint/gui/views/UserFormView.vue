@@ -30,7 +30,8 @@ async function submit() {
   busy.value = true; error.value = '';
   try {
     if (editing.value) await app.update({ id: id.value, name: name.value, email: email.value, password: password.value || undefined, role: role.value, status: status.value });
-    else await app.create({ id: id.value, name: name.value, email: email.value, password: password.value, role: register.value ? 'MEMBER' : role.value });
+    else if (register.value) await app.register({ name: name.value, email: email.value, password: password.value });
+    else await app.create({ id: id.value, name: name.value, email: email.value, password: password.value, role: role.value });
     password.value = ''; success.value = true;
   } catch(e) { error.value = errorMessage(e); } finally { busy.value = false; }
 }
