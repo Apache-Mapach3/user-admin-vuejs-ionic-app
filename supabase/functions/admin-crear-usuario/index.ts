@@ -53,6 +53,12 @@ Deno.serve(async (req) => {
       return respuesta(duplicado ? 409 : 400, { error: duplicado ? 'Ese correo ya está registrado' : error.message })
     }
 
+    // Si el perfil no se puede actualizar, se deshace el alta para permitir reintentar.
+    const deshacerAlta = async () => {
+      await admin.auth.admin.deleteUser(data.user.id)
+      return respuesta(500, { error: 'No se pudo asignar el rol o el estado al usuario' })
+    }
+
     // Solo un ADMIN puede fijar rol/estado; en otro caso queda MEMBER / PENDING (trigger).
     if (perfil.role === 'ADMIN' && (ROLES.includes(role) || ESTADOS.includes(status))) {
       const cambios: Record<string, string> = {}
@@ -62,15 +68,11 @@ Deno.serve(async (req) => {
       for (let intento = 0; intento < 4 && !actualizado; intento++) {
         const { data: filas, error: errorPerfil } = await admin
           .from('usuarios').update(cambios).eq('id', data.user.id).select('id')
-        if (errorPerfil) {
-          return respuesta(500, { error: 'No se pudo asignar el rol o el estado al usuario' })
-        }
+        if (errorPerfil) return deshacerAlta()
         actualizado = Array.isArray(filas) && filas.length > 0
         if (!actualizado) await new Promise((listo) => setTimeout(listo, 200))
       }
-      if (!actualizado) {
-        return respuesta(500, { error: 'No se pudo asignar el rol o el estado al usuario' })
-      }
+      if (!actualizado) return deshacerAlta()
     }
 
     return respuesta(201, { id: data.user.id })
