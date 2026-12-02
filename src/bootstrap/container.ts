@@ -1,25 +1,21 @@
-import { BrowserSessionStore } from '../adapters/storage/BrowserSessionStore';
-import { HttpClient } from '../adapters/http/HttpClient';
-import { UserHttpAdapter } from '../adapters/http/UserHttpAdapter';
-import { UnavailableCountryGateway } from '../adapters/http/UnavailableCountryGateway';
+import { SupabaseAuthAdapter } from '../adapters/supabase/SupabaseAuthAdapter';
+import { SupabaseUserAdapter } from '../adapters/supabase/SupabaseUserAdapter';
+import { SupabaseCountryAdapter } from '../adapters/supabase/SupabaseCountryAdapter';
 import { UserApplicationService } from '../application/services/UserApplicationService';
 import { CountryApplicationService } from '../application/services/CountryApplicationService';
 import type { UseCases } from '../application/ports/in/use-cases';
-import { Capacitor } from '@capacitor/core';
 
-const store = new BrowserSessionStore(localStorage);
-const baseUrl = Capacitor.isNativePlatform()
-  ? import.meta.env.VITE_NATIVE_API_BASE_URL || 'https://users-management-api-orb0.onrender.com/api'
-  : import.meta.env.VITE_API_BASE_URL || '/api';
+const auth = new SupabaseAuthAdapter();
+const users = new UserApplicationService(new SupabaseUserAdapter(), auth);
+const countries = new CountryApplicationService(new SupabaseCountryAdapter());
 
-// El adaptador actual cubre los puertos de usuarios y de autenticación hasta la fase de Supabase.
-const gateway = new UserHttpAdapter(new HttpClient(baseUrl, store, () => window.dispatchEvent(new Event('session-expired'))));
-const users = new UserApplicationService(gateway, gateway, store);
-const countries = new CountryApplicationService(new UnavailableCountryGateway());
+export const onSessionCleared = (handler: () => void) => auth.onSessionCleared(handler);
 
 export const useCases: UseCases = {
   login: command => users.login(command),
   currentSession: () => users.currentSession(),
+  restoreSession: () => users.restoreSession(),
+  clearSession: () => users.clearSession(),
   logout: () => users.logout(),
   create: command => users.create(command),
   list: query => users.list(query),

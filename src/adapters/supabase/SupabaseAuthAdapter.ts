@@ -123,4 +123,12 @@ export class SupabaseAuthAdapter implements AuthGateway {
     const { error } = await supabase.auth.updateUser({ password: newPassword });
     if (error) throw translateError(error);
   }
+
+  // Avisa cuando Supabase cierra la sesión (por ejemplo, al vencer el token).
+  onSessionCleared(handler: () => void): () => void {
+    const { data } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === 'SIGNED_OUT' || !session) handler();
+    });
+    return () => data.subscription.unsubscribe();
+  }
 }
