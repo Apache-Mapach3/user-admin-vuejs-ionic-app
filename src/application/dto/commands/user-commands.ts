@@ -7,7 +7,6 @@ export interface UpdateUserCommand {
   email: string;
   role: UserRole;
   status: UserStatus;
-  password?: string;
 }
 export interface DeleteUserCommand { id: string }
 export interface RegisterCommand { name: string; email: string; password: string }

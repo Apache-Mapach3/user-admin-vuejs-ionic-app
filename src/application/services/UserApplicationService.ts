@@ -88,7 +88,7 @@ export class UserApplicationService implements UserUseCases {
 
   async update(c: UpdateUserCommand) {
     const user = new User(c.id, c.name, c.email, c.role, c.status);
-    return toUserResponse(await this.gateway.update(user, c.password ? new UserPassword(c.password).value : undefined));
+    return toUserResponse(await this.gateway.update(user));
   }
 
   delete(c: DeleteUserCommand) { return this.gateway.delete(new UserId(c.id).value); }
