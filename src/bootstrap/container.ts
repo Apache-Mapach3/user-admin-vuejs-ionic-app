@@ -3,11 +3,18 @@ import { SupabaseUserAdapter } from '../adapters/supabase/SupabaseUserAdapter';
 import { SupabaseCountryAdapter } from '../adapters/supabase/SupabaseCountryAdapter';
 import { UserApplicationService } from '../application/services/UserApplicationService';
 import { CountryApplicationService } from '../application/services/CountryApplicationService';
+import { CapacitorLocationProvider } from '../adapters/sensors/CapacitorLocationProvider';
+import { CapacitorShakeDetector } from '../adapters/sensors/CapacitorShakeDetector';
 import type { UseCases } from '../application/ports/in/use-cases';
+import type { LocationProvider } from '../domain/ports/out/LocationProvider';
+import type { ShakeDetector } from '../domain/ports/out/ShakeDetector';
 
 const auth = new SupabaseAuthAdapter();
 const users = new UserApplicationService(new SupabaseUserAdapter(), auth);
 const countries = new CountryApplicationService(new SupabaseCountryAdapter());
+
+export const locationProvider: LocationProvider = new CapacitorLocationProvider();
+export const shakeDetector: ShakeDetector = new CapacitorShakeDetector();
 
 export const onSessionCleared = (handler: () => void) => auth.onSessionCleared(handler);
 

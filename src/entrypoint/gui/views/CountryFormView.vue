@@ -5,14 +5,15 @@ import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonButtons, IonBackButton, IonInput,
   IonSelect, IonSelectOption, onIonViewWillEnter, onIonViewWillLeave,
 } from '@ionic/vue';
-import { useApplication, errorMessage } from '../context';
+import { useApplication, useLocation, errorMessage } from '../context';
 import {
   CONTINENTS, DEMOCRACY_TYPES, type ContinentName, type DemocracyTypeName,
 } from '../../../domain/constants/country';
 import {
-  CountryName, Continent, DemocracyType, NonNegativeInteger, OptionalText,
+  CountryName, Continent, DemocracyType, Latitude, Longitude, NonNegativeInteger, OptionalText,
 } from '../../../domain/valueobjects/country-values';
 const app = useApplication(); const route = useRoute(); const router = useRouter();
+const location = useLocation();
 const editing = computed(() => typeof route.params.id === 'string');
 const admin = computed(() => app.currentSession()?.role === 'ADMIN');
 const id = ref('');
@@ -22,7 +23,8 @@ const numHabitantes = ref<string | number>('0'); const numDepartamentos = ref<st
 const numMunicipios = ref<string | number>('0');
 const idiomaPpal = ref(''); const numUniversidades = ref<string | number>('0');
 const tipoDemocracia = ref<DemocracyTypeName>('Presidencialista'); const banderaUrl = ref('');
-const busy = ref(false); const loading = ref(false); const error = ref('');
+const latitud = ref<string | number>(''); const longitud = ref<string | number>('');
+const busy = ref(false); const loading = ref(false); const locating = ref(false); const error = ref('');
 const success = ref(false); const loaded = ref(false);
 const errors = ref<Record<string, string>>({});
 let revision = 0;
@@ -31,6 +33,7 @@ function resetForm() {
   nombreHimno.value = ''; numHabitantes.value = '0'; numDepartamentos.value = '0';
   numMunicipios.value = '0'; idiomaPpal.value = ''; numUniversidades.value = '0';
   tipoDemocracia.value = 'Presidencialista'; banderaUrl.value = ''; errors.value = {};
+  latitud.value = ''; longitud.value = '';
 }
 async function enter() {
   const current = ++revision;
@@ -48,6 +51,8 @@ async function enter() {
     numMunicipios.value = String(country.numMunicipios);
     idiomaPpal.value = country.idiomaPpal; numUniversidades.value = String(country.numUniversidades);
     tipoDemocracia.value = country.tipoDemocracia; banderaUrl.value = country.banderaUrl ?? '';
+    latitud.value = country.latitud === undefined ? '' : String(country.latitud);
+    longitud.value = country.longitud === undefined ? '' : String(country.longitud);
     loaded.value = true;
   } catch (e) { if (current === revision) error.value = errorMessage(e); }
   finally { if (current === revision) loading.value = false; }
@@ -58,6 +63,24 @@ const toInteger = (value: string | number | null | undefined) => {
   const text = String(value ?? '').trim();
   return text === '' ? Number.NaN : Number(text);
 };
+const toOptionalNumber = (value: string | number | null | undefined) => {
+  const text = String(value ?? '').trim();
+  return text === '' ? undefined : Number(text);
+};
+async function useCurrentLocation() {
+  if (!admin.value || !loaded.value || locating.value) return;
+  locating.value = true;
+  error.value = '';
+  try {
+    const position = await location.getCurrentPosition();
+    latitud.value = position.latitud.toFixed(6);
+    longitud.value = position.longitud.toFixed(6);
+  } catch (e) {
+    error.value = errorMessage(e);
+  } finally {
+    locating.value = false;
+  }
+}
 function validate() {
   const next: Record<string, string> = {};
   const check = (field: string, rule: () => void) => {
@@ -73,6 +96,8 @@ function validate() {
   check('idiomaPpal', () => { new OptionalText(idiomaPpal.value); });
   check('numUniversidades', () => { new NonNegativeInteger(toInteger(numUniversidades.value)); });
   check('tipoDemocracia', () => { new DemocracyType(tipoDemocracia.value); });
+  check('latitud', () => { new Latitude(toOptionalNumber(latitud.value)); });
+  check('longitud', () => { new Longitude(toOptionalNumber(longitud.value)); });
   errors.value = next;
   return Object.keys(next).length === 0;
 }
@@ -88,6 +113,7 @@ async function submit() {
       numDepartamentos: toInteger(numDepartamentos.value), numMunicipios: toInteger(numMunicipios.value),
       idiomaPpal: idiomaPpal.value, numUniversidades: toInteger(numUniversidades.value),
       tipoDemocracia: tipoDemocracia.value, banderaUrl: banderaUrl.value,
+      latitud: toOptionalNumber(latitud.value), longitud: toOptionalNumber(longitud.value),
     };
     if (editing.value) await app.updateCountry({ id: id.value, ...input });
     else await app.createCountry(input);
@@ -187,6 +213,25 @@ async function submit() {
                   <IonSelectOption v-for="t in DEMOCRACY_TYPES" :key="t" :value="t">{{ t }}</IonSelectOption>
                 </IonSelect>
                 <p v-if="errors.tipoDemocracia" class="field-error" role="alert">{{ errors.tipoDemocracia }}</p>
+              </div>
+              <div class="field">
+                <button type="button" class="button secondary" :disabled="busy || !admin || !loaded || locating"
+                  aria-label="Usar mi ubicación actual" @click="useCurrentLocation">
+                  {{ locating ? 'Obteniendo ubicación…' : 'Usar mi ubicación' }}
+                </button>
+                <p class="field-hint">Completa la latitud y la longitud; también puedes editarlas.</p>
+              </div>
+              <div class="field">
+                <IonInput v-model="latitud" label="Latitud" label-placement="stacked" fill="outline"
+                  :disabled="busy || !admin || !loaded" type="number" inputmode="decimal" step="any"
+                  placeholder="Ej. 4.711" enterkeyhint="next"/>
+                <p v-if="errors.latitud" class="field-error" role="alert">{{ errors.latitud }}</p>
+              </div>
+              <div class="field">
+                <IonInput v-model="longitud" label="Longitud" label-placement="stacked" fill="outline"
+                  :disabled="busy || !admin || !loaded" type="number" inputmode="decimal" step="any"
+                  placeholder="Ej. -74.072" enterkeyhint="next"/>
+                <p v-if="errors.longitud" class="field-error" role="alert">{{ errors.longitud }}</p>
               </div>
               <div class="field">
                 <IonInput v-model="banderaUrl" label="URL de la bandera" label-placement="stacked"

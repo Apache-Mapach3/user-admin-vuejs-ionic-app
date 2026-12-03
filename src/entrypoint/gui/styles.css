@@ -69,6 +69,8 @@ ion-content { --padding-start: env(safe-area-inset-left, 0px); --padding-end: en
 .heading-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; margin-bottom: 20px; }
 .heading-row h1 { margin-bottom: 0; }
 .filters { display: flex; gap: 16px; flex-wrap: wrap; align-items: center; }
+.sensor-control { display: flex; align-items: center; min-height: 48px; }
+.sensor-control ion-toggle { font-weight: 650; }
 ion-searchbar { padding: 0 !important; --border-radius: 12px; --box-shadow: none; --background: #f0f5f1; flex: 1 1 240px; min-width: 0; }
 ion-select { min-height: 58px; font-size: 16px; width: 100%; --border-radius: 12px; }
 .filters ion-select { flex: 1 1 220px; }

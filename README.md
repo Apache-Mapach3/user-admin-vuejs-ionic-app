@@ -12,7 +12,7 @@ separar las reglas de negocio de la interfaz y de los servicios externos.
 - [ ] Dos reportes parametrizados, uno por cada tabla.
 - [ ] Inicio de sesión.
 - [ ] Recordatorio de contraseña por correo electrónico.
-- [ ] Uso de al menos dos sensores del dispositivo.
+- [x] Uso de al menos dos sensores del dispositivo.
 - [ ] Aplicación publicada con el nombre **Países**.
 
 ## Tecnologías
@@ -232,6 +232,37 @@ VITE_SUPABASE_ANON_KEY=tu-clave-publica-anon
 Copia `.env.example` a `.env` y completa los valores. El archivo `.env` está
 ignorado por Git.
 
+## Sensores
+
+La app usa dos sensores del dispositivo con funciones concretas:
+
+| Sensor | Plugin | Uso |
+|---|---|---|
+| GPS | `@capacitor/geolocation` | Rellena la latitud y longitud de un país y ordena el listado por cercanía. |
+| Acelerómetro | `@capacitor/motion` | Recarga y limpia los filtros de los listados al agitar el dispositivo. |
+
+Los adaptadores viven en `adapters/sensors/` e implementan los puertos
+`LocationProvider` y `ShakeDetector`. Las vistas solo consumen `useLocation()` y
+`useShakeDetector()`, así que el dominio y la aplicación no dependen de Capacitor.
+
+### Permisos
+
+- **Android:** `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION`; el GPS se declara
+  como función opcional.
+- **iOS:** `NSLocationWhenInUseUsageDescription` explica el uso de la ubicación.
+- En iOS 13 o superior, el acelerómetro pide permiso al activar "Agitar para actualizar".
+
+### Cómo probar
+
+1. En un emulador Android, abre **Extended controls → Location**, define un punto y
+   pulsa **Set**. En el formulario de un país, usa **Usar mi ubicación**; en el
+   listado, activa **Ordenar por cercanía**.
+2. Para el acelerómetro, abre **Extended controls → Virtual sensors → Move** y mueve
+   el dispositivo virtual; los listados se actualizan al detectar la sacudida.
+3. Si se deniega el permiso de ubicación, la app muestra un mensaje y sigue
+   funcionando. El navegador de escritorio no permite probar el acelerómetro, por lo
+   que el control aparece deshabilitado.
+
 ## Puesta en marcha
 
 1. Clona el repositorio:
@@ -270,4 +301,5 @@ ignorado por Git.
 
 El proyecto se construye por fases. La primera fase deja la base web funcionando,
 el nombre **Países** y la documentación inicial. Las siguientes fases agregan el
-backend, el dominio de países, la autenticación y el CRUD.
+backend, el dominio de países, la autenticación y el CRUD. La fase de sensores
+incorpora el GPS y el acelerómetro.
