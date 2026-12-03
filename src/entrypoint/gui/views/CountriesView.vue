@@ -2,18 +2,41 @@
 import { ref, computed, watch, onUnmounted } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSelect, IonSelectOption,
-  IonRefresher, IonRefresherContent, IonAlert, onIonViewWillEnter,
+  IonRefresher, IonRefresherContent, IonAlert, IonToggle, onIonViewWillEnter,
 } from '@ionic/vue';
-import { useApplication, errorMessage } from '../context';
+import { useApplication, useLocation, errorMessage } from '../context';
 import type { CountryResponse } from '../../../application/dto/responses/country-responses';
 import { CONTINENTS, type ContinentName } from '../../../domain/constants/country';
+import { distanciaKm } from '../../../domain/services/geo';
 const app = useApplication();
+const location = useLocation();
 const countries = ref<CountryResponse[]>([]); const search = ref('');
 const continent = ref<ContinentName | ''>('');
 const busy = ref(false); const deleting = ref(false); const error = ref(''); const success = ref('');
 const selected = ref<CountryResponse | null>(null);
+const nearby = ref(false); const locating = ref(false);
+const origin = ref<{ latitud: number; longitud: number } | null>(null);
 const admin = computed(() => app.currentSession()?.role === 'ADMIN');
 const number = new Intl.NumberFormat('es-CO');
+const distanceFormat = new Intl.NumberFormat('es-CO', { maximumFractionDigits: 1 });
+type CountryWithDistance = CountryResponse & { distancia?: number };
+const displayed = computed<CountryWithDistance[]>(() => {
+  if (!nearby.value || !origin.value) return countries.value;
+  const point = origin.value;
+  return countries.value
+    .map(country => ({
+      ...country,
+      distancia: country.latitud !== undefined && country.longitud !== undefined
+        ? distanciaKm(point, { latitud: country.latitud, longitud: country.longitud })
+        : undefined,
+    }))
+    .sort((a, b) => {
+      if (a.distancia === undefined && b.distancia === undefined) return 0;
+      if (a.distancia === undefined) return 1;
+      if (b.distancia === undefined) return -1;
+      return a.distancia - b.distancia;
+    });
+});
 let timer: number | undefined;
 let revision = 0;
 async function load(event?: CustomEvent) {
@@ -41,6 +64,20 @@ watch(search, schedule);
 watch(continent, () => { window.clearTimeout(timer); void load(); });
 onUnmounted(() => window.clearTimeout(timer));
 onIonViewWillEnter(() => { selected.value = null; success.value = ''; void load(); });
+async function toggleNearby() {
+  if (!nearby.value) { origin.value = null; return; }
+  locating.value = true;
+  error.value = '';
+  try {
+    origin.value = await location.getCurrentPosition();
+  } catch (e) {
+    nearby.value = false;
+    origin.value = null;
+    error.value = errorMessage(e);
+  } finally {
+    locating.value = false;
+  }
+}
 async function remove() {
   if (!selected.value || deleting.value) return;
   deleting.value = true; error.value = '';
@@ -76,7 +113,12 @@ const deleteButtons = [
             <IonSelectOption v-for="c in CONTINENTS" :key="c" :value="c">{{ c }}</IonSelectOption>
           </IonSelect>
           <button class="button secondary" :disabled="busy" @click="load()">Actualizar</button>
+          <div class="sensor-control">
+            <IonToggle v-model="nearby" :disabled="locating" label="Ordenar por cercanía"
+              aria-label="Ordenar países por cercanía" @ionChange="toggleNearby"/>
+          </div>
         </section>
+        <p v-if="locating" class="empty" role="status">Obteniendo tu ubicación…</p>
         <p v-if="error" class="error" role="alert">{{ error }}
           <button class="button secondary" @click="load()">Reintentar</button>
         </p>
@@ -87,9 +129,9 @@ const deleteButtons = [
           <p>{{ search || continent ? 'Prueba con otros filtros.' : 'Crea un país para comenzar.' }}</p>
         </section>
         <template v-else>
-          <p class="muted">{{ countries.length }} países en el registro</p>
+          <p class="muted">{{ displayed.length }} países en el registro</p>
           <div class="country-grid">
-            <article v-for="country in countries" :key="country.id" class="panel country-card">
+            <article v-for="country in displayed" :key="country.id" class="panel country-card">
               <div class="country-heading">
                 <h2>{{ country.nombre }}</h2>
                 <span class="pill">{{ country.continente }}</span>
@@ -102,6 +144,10 @@ const deleteButtons = [
                 <div>
                   <dt>Habitantes</dt>
                   <dd>{{ number.format(country.numHabitantes) }}</dd>
+                </div>
+                <div v-if="country.distancia !== undefined">
+                  <dt>Distancia</dt>
+                  <dd>a {{ distanceFormat.format(country.distancia) }} km</dd>
                 </div>
               </dl>
               <div class="card-actions">
