@@ -2,15 +2,17 @@
 import { ref, computed, watch, onUnmounted } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSelect, IonSelectOption,
-  IonRefresher, IonRefresherContent, IonAlert, onIonViewWillEnter,
+  IonRefresher, IonRefresherContent, IonAlert, IonToggle, IonToast, onIonViewWillEnter, onIonViewWillLeave,
 } from '@ionic/vue';
-import { useApplication, errorMessage, roleLabel, statusLabel } from '../context';
+import { useApplication, useShakeDetector, errorMessage, roleLabel, statusLabel } from '../context';
 import type { UserResponse } from '../../../application/dto/responses/user-responses';
 import type { UserStatus } from '../../../domain/constants/user';
 const app = useApplication();
+const shake = useShakeDetector();
 const users = ref<UserResponse[]>([]); const search = ref(''); const status = ref<UserStatus | ''>('');
 const busy = ref(false); const deleting = ref(false); const error = ref(''); const success = ref('');
 const selected = ref<UserResponse | null>(null);
+const shakeEnabled = ref(false); const shakeSupported = ref(shake.isSupported()); const toast = ref(false);
 const role = computed(() => app.currentSession()?.role);
 const admin = computed(() => role.value === 'ADMIN');
 const canRead = computed(() => role.value === 'ADMIN' || role.value === 'REVIEWER');
@@ -37,8 +39,23 @@ function schedule() {
 }
 watch(search, schedule);
 watch(status, () => { window.clearTimeout(timer); void load(); });
-onUnmounted(() => window.clearTimeout(timer));
+onUnmounted(() => { window.clearTimeout(timer); void shake.stop(); });
 onIonViewWillEnter(() => { selected.value = null; success.value = ''; void load(); });
+onIonViewWillLeave(() => { shakeEnabled.value = false; void shake.stop(); });
+async function toggleShake() {
+  if (!shakeEnabled.value) { await shake.stop(); return; }
+  try {
+    await shake.start(() => {
+      search.value = '';
+      status.value = '';
+      toast.value = true;
+      void load();
+    });
+  } catch (e) {
+    shakeEnabled.value = false;
+    error.value = errorMessage(e);
+  }
+}
 async function remove() {
   if (!selected.value || deleting.value) return;
   deleting.value = true; error.value = '';
@@ -78,7 +95,14 @@ const deleteButtons = [
               <IonSelectOption v-for="(label,key) in statusLabel" :key="key" :value="key">{{ label }}</IonSelectOption>
             </IonSelect>
             <button class="button secondary" :disabled="busy" @click="load()">Actualizar</button>
+            <div class="sensor-control">
+              <IonToggle v-model="shakeEnabled" :disabled="!shakeSupported" label="Agitar para actualizar"
+                aria-label="Actualizar la lista al agitar el dispositivo" @ionChange="toggleShake"/>
+            </div>
           </section>
+          <p v-if="!shakeSupported" class="field-hint" role="status">
+            El acelerómetro no está disponible en este dispositivo.
+          </p>
           <p v-if="error" class="error" role="alert">{{ error }}
             <button class="button secondary" @click="load()">Reintentar</button>
           </p>
@@ -115,6 +139,8 @@ const deleteButtons = [
         <IonAlert :is-open="!!selected" :header="`¿Eliminar a ${selected?.name}?`"
           message="Esta acción elimina al usuario de la organización y no se puede deshacer."
           :buttons="deleteButtons" @didDismiss="selected = null"/>
+        <IonToast :is-open="toast" message="Lista actualizada al agitar el dispositivo."
+          :duration="2000" position="bottom" @didDismiss="toast = false"/>
       </main>
     </IonContent>
   </IonPage>

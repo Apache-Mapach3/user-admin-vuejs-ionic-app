@@ -2,19 +2,21 @@
 import { ref, computed, watch, onUnmounted } from 'vue';
 import {
   IonPage, IonHeader, IonToolbar, IonTitle, IonContent, IonSearchbar, IonSelect, IonSelectOption,
-  IonRefresher, IonRefresherContent, IonAlert, IonToggle, onIonViewWillEnter,
+  IonRefresher, IonRefresherContent, IonAlert, IonToggle, IonToast, onIonViewWillEnter, onIonViewWillLeave,
 } from '@ionic/vue';
-import { useApplication, useLocation, errorMessage } from '../context';
+import { useApplication, useLocation, useShakeDetector, errorMessage } from '../context';
 import type { CountryResponse } from '../../../application/dto/responses/country-responses';
 import { CONTINENTS, type ContinentName } from '../../../domain/constants/country';
 import { distanciaKm } from '../../../domain/services/geo';
 const app = useApplication();
 const location = useLocation();
+const shake = useShakeDetector();
 const countries = ref<CountryResponse[]>([]); const search = ref('');
 const continent = ref<ContinentName | ''>('');
 const busy = ref(false); const deleting = ref(false); const error = ref(''); const success = ref('');
 const selected = ref<CountryResponse | null>(null);
 const nearby = ref(false); const locating = ref(false);
+const shakeEnabled = ref(false); const shakeSupported = ref(shake.isSupported()); const toast = ref(false);
 const origin = ref<{ latitud: number; longitud: number } | null>(null);
 const admin = computed(() => app.currentSession()?.role === 'ADMIN');
 const number = new Intl.NumberFormat('es-CO');
@@ -62,8 +64,23 @@ function schedule() {
 }
 watch(search, schedule);
 watch(continent, () => { window.clearTimeout(timer); void load(); });
-onUnmounted(() => window.clearTimeout(timer));
+onUnmounted(() => { window.clearTimeout(timer); void shake.stop(); });
 onIonViewWillEnter(() => { selected.value = null; success.value = ''; void load(); });
+onIonViewWillLeave(() => { shakeEnabled.value = false; void shake.stop(); });
+async function toggleShake() {
+  if (!shakeEnabled.value) { await shake.stop(); return; }
+  try {
+    await shake.start(() => {
+      search.value = '';
+      continent.value = '';
+      toast.value = true;
+      void load();
+    });
+  } catch (e) {
+    shakeEnabled.value = false;
+    error.value = errorMessage(e);
+  }
+}
 async function toggleNearby() {
   if (!nearby.value) { origin.value = null; return; }
   locating.value = true;
@@ -117,7 +134,14 @@ const deleteButtons = [
             <IonToggle v-model="nearby" :disabled="locating" label="Ordenar por cercanía"
               aria-label="Ordenar países por cercanía" @ionChange="toggleNearby"/>
           </div>
+          <div class="sensor-control">
+            <IonToggle v-model="shakeEnabled" :disabled="!shakeSupported" label="Agitar para actualizar"
+              aria-label="Actualizar la lista al agitar el dispositivo" @ionChange="toggleShake"/>
+          </div>
         </section>
+        <p v-if="!shakeSupported" class="field-hint" role="status">
+          El acelerómetro no está disponible en este dispositivo.
+        </p>
         <p v-if="locating" class="empty" role="status">Obteniendo tu ubicación…</p>
         <p v-if="error" class="error" role="alert">{{ error }}
           <button class="button secondary" @click="load()">Reintentar</button>
@@ -164,6 +188,8 @@ const deleteButtons = [
         <IonAlert :is-open="!!selected" :header="`¿Eliminar ${selected?.nombre}?`"
           message="Esta acción elimina el país del registro y no se puede deshacer."
           :buttons="deleteButtons" @didDismiss="selected = null"/>
+        <IonToast :is-open="toast" message="Lista actualizada al agitar el dispositivo."
+          :duration="2000" position="bottom" @didDismiss="toast = false"/>
       </main>
     </IonContent>
   </IonPage>
