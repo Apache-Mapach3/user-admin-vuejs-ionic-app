@@ -1,3 +1,4 @@
+import { Capacitor } from '@capacitor/core';
 import { Geolocation } from '@capacitor/geolocation';
 import type { LocationProvider } from '../../domain/ports/out/LocationProvider';
 import { DomainError } from '../../domain/exceptions/errors';
@@ -5,9 +6,11 @@ import { DomainError } from '../../domain/exceptions/errors';
 export class CapacitorLocationProvider implements LocationProvider {
   async getCurrentPosition(): Promise<{ latitud: number; longitud: number }> {
     try {
-      const permission = await Geolocation.requestPermissions();
-      if (permission.location !== 'granted') {
-        throw new DomainError('Permiso de ubicación denegado. Actívalo en los ajustes del dispositivo.');
+      if (Capacitor.isNativePlatform()) {
+        const permission = await Geolocation.requestPermissions();
+        if (permission.location !== 'granted') {
+          throw new DomainError('Permiso de ubicación denegado. Actívalo en los ajustes del dispositivo.');
+        }
       }
 
       const position = await Geolocation.getCurrentPosition({
