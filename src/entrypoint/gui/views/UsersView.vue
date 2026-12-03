@@ -96,8 +96,9 @@ const deleteButtons = [
             </IonSelect>
             <button class="button secondary" :disabled="busy" @click="load()">Actualizar</button>
             <div class="sensor-control">
-              <IonToggle v-model="shakeEnabled" :disabled="!shakeSupported" label="Agitar para actualizar"
-                aria-label="Actualizar la lista al agitar el dispositivo" @ionChange="toggleShake"/>
+              <IonToggle v-model="shakeEnabled" :disabled="!shakeSupported"
+                aria-label="Actualizar la lista al agitar el dispositivo"
+                @ionChange="toggleShake">Agitar para actualizar</IonToggle>
             </div>
           </section>
           <p v-if="!shakeSupported" class="field-hint" role="status">
