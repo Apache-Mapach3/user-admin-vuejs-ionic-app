@@ -288,6 +288,52 @@ Los adaptadores viven en `adapters/sensors/` e implementan los puertos
 
 5. Abre `http://localhost:5174`.
 
+## Compilar para Android
+
+Requisitos: Node.js, Android Studio con el SDK de Android, Java 21 o superior y un
+AVD o un teléfono con depuración USB.
+
+1. Instala las dependencias y sincroniza el proyecto nativo:
+
+   ```bash
+   npm ci
+   npm run cap:sync
+   ```
+
+   `cap:sync` ejecuta `npm run build` y copia la web y los plugins a `android/`.
+
+2. Abre el proyecto en Android Studio:
+
+   ```bash
+   npm run android
+   ```
+
+   Espera a que Gradle termine de sincronizar. Si compilas desde la terminal,
+   configura `ANDROID_HOME` o el archivo `android/local.properties` con la ruta del SDK.
+
+3. Crea o selecciona un AVD y pulsa ▶ para ejecutar en el emulador. Para un teléfono,
+   activa la depuración USB y elige el dispositivo conectado.
+
+4. Genera el APK de depuración desde Android Studio con
+   *Build → Build Bundle(s)/APK(s) → Build APK(s)*, o desde la terminal:
+
+   ```bash
+   cd android
+   ./gradlew assembleDebug
+   ```
+
+   En Windows usa `gradlew.bat assembleDebug`.
+
+5. El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`. Para
+   instalarlo en un dispositivo conectado:
+
+   ```bash
+   adb install -r android/app/build/outputs/apk/debug/app-debug.apk
+   ```
+
+El APK no se versiona en Git. Para entregarlo, publícalo en la sección *Releases*
+del repositorio (tu fork) con la etiqueta `v1.0.0` y adjunta `app-debug.apk`.
+
 ## Comandos útiles
 
 - `npm run build`: compila y valida los tipos.
