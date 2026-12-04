@@ -1,13 +1,79 @@
 # Países
 
-Aplicación móvil para consultar y administrar países y usuarios. Está construida con
-Ionic, Vue y Capacitor, y organizada con arquitectura hexagonal para separar las
-reglas de negocio de la interfaz y de los servicios externos. El backend es Supabase
-(PostgreSQL, autenticación y Edge Functions).
+![Versión](https://img.shields.io/badge/versión-1.0.0-2ea44f)
+![Ionic](https://img.shields.io/badge/Ionic-9-3880FF?logo=ionic&logoColor=white)
+![Vue](https://img.shields.io/badge/Vue-3.5-4FC08D?logo=vue.js&logoColor=white)
+![TypeScript](https://img.shields.io/badge/TypeScript-5.9-3178C6?logo=typescript&logoColor=white)
+![Capacitor](https://img.shields.io/badge/Capacitor-8.6-119EFF?logo=capacitor&logoColor=white)
+![Supabase](https://img.shields.io/badge/Supabase-PostgreSQL-3ECF8E?logo=supabase&logoColor=white)
 
-## Capturas
+Aplicación móvil para consultar y administrar **países** y **usuarios**. Está construida
+con **Ionic, Vue 3, TypeScript y Capacitor**, y usa **Supabase** como backend
+(PostgreSQL, autenticación y Edge Functions). El código sigue una **arquitectura
+hexagonal**, de modo que las reglas del negocio no dependen de la interfaz ni de los
+servicios externos.
 
-Las imágenes van en `docs/capturas/`. Todavía no se han agregado, así que esta tabla
+La app permite iniciar sesión, recuperar la contraseña por correo, gestionar usuarios
+con roles y estados, mantener el registro de países, generar reportes parametrizados y
+usar dos sensores del dispositivo: **GPS** y **acelerómetro**.
+
+## Tabla de contenido
+
+1. [Descripción general](#1-descripción-general)
+2. [Capturas](#2-capturas)
+3. [Stack tecnológico](#3-stack-tecnológico)
+4. [Arquitectura](#4-arquitectura)
+5. [Estructura del proyecto](#5-estructura-del-proyecto)
+6. [Herramientas necesarias](#6-herramientas-necesarias)
+7. [Clonar e instalar](#7-clonar-e-instalar)
+8. [Configurar Supabase](#8-configurar-supabase)
+9. [Ejecutar en desarrollo](#9-ejecutar-en-desarrollo)
+10. [Ejecutar en Android](#10-ejecutar-en-android)
+11. [Ejecutar en iOS](#11-ejecutar-en-ios)
+12. [Funcionalidades](#12-funcionalidades)
+13. [Roles y permisos](#13-roles-y-permisos)
+14. [Modelo de datos](#14-modelo-de-datos)
+15. [Reportes](#15-reportes)
+16. [Sensores](#16-sensores)
+17. [Scripts disponibles](#17-scripts-disponibles)
+18. [Pruebas y calidad](#18-pruebas-y-calidad)
+19. [Seguridad](#19-seguridad)
+20. [Solución de problemas](#20-solución-de-problemas)
+21. [Credenciales de demostración](#21-credenciales-de-demostración)
+22. [Estado del proyecto](#22-estado-del-proyecto)
+
+## 1. Descripción general
+
+**Países** es una aplicación académica pensada para demostrar un flujo completo de
+desarrollo móvil: interfaz con Ionic y Vue, dominio independiente, persistencia en una
+base de datos relacional en internet, autenticación, reportes y uso de sensores.
+
+### Requisitos que cumple
+
+| Requisito | Dónde se cumple |
+|---|---|
+| Base de datos relacional en internet | Supabase (PostgreSQL) |
+| CRUD de la tabla `usuarios` | Pantalla de usuarios y Edge Function de alta |
+| CRUD de la tabla `paises` | Pantalla de países |
+| Dos reportes parametrizados por tabla | Cuatro reportes en la pestaña Reportes |
+| Inicio de sesión | Pantalla de login con Supabase Auth |
+| Recordatorio de contraseña por correo | Código de recuperación con SMTP propio |
+| Mínimo dos sensores | GPS y acelerómetro con Capacitor |
+| La aplicación se llama **Países** | Nombre web, Android e iOS |
+
+### Datos de la aplicación
+
+| Dato | Valor |
+|---|---|
+| Nombre | Países |
+| Versión | 1.0.0 |
+| Paquete Android | `com.nexo.users` |
+| Plataforma web | Vite, puerto 5174 |
+| Backend | Supabase |
+
+## 2. Capturas
+
+Las imágenes se guardan en `docs/capturas/`. Mientras no estén disponibles, esta tabla
 sirve como guía para tomarlas y enlazarlas:
 
 | Archivo sugerido | Pantalla |
@@ -26,69 +92,26 @@ Cuando estén listas, se pueden mostrar con Markdown:
 ![Listado de países](docs/capturas/paises.png)
 ```
 
-## Cumplimiento de requerimientos
+## 3. Stack tecnológico
 
-| Requerimiento | Estado | Dónde se cumple |
-|---|:---:|---|
-| Base de datos relacional en internet | Cumple | Supabase (PostgreSQL) |
-| CRUD de la tabla `usuarios` | Cumple | Pantallas de usuarios y repositorio de Supabase |
-| CRUD de la tabla `paises` | Cumple | Pantallas de países y repositorio de Supabase |
-| Dos reportes parametrizados por tabla | Cumple | Cuatro reportes en `views/reports/` |
-| Inicio de sesión | Cumple | `AuthView` y Supabase Auth |
-| Recordatorio de contraseña por correo | Cumple | Código de Supabase Auth con SMTP propio |
-| Al menos dos sensores | Cumple | GPS y acelerómetro con Capacitor |
-| Aplicación con el nombre **Países** | Cumple | Configuración web y proyectos nativos |
+| Capa | Tecnología | Versión |
+|---|---|---|
+| Interfaz | Ionic | 9.0 |
+| Framework | Vue | 3.5 |
+| Lenguaje | TypeScript | 5.9 |
+| Empaquetador | Vite | 7 |
+| Rutas | Vue Router | 4.5 |
+| Móvil | Capacitor | 8.6 |
+| Backend | Supabase (PostgreSQL, Auth, Edge Functions) | Servicio en la nube |
+| Sesión segura | `@aparajita/capacitor-secure-storage` | 8.0 |
+| Pruebas | Vitest | 5.1 |
+| Calidad | ESLint, typescript-eslint y eslint-plugin-vue | 10 / 8 / 10 |
+| Integración continua | GitHub Actions | Node 22 |
 
-El esquema y las políticas están en `supabase/schema.sql`; los casos de uso en
-`src/application/services/`; los adaptadores en `src/adapters/`; las pantallas en
-`src/entrypoint/gui/views/`. El alta de usuarios pasa por la función
-`admin-crear-usuario` y el borrado por una función restringida a `ADMIN`.
+## 4. Arquitectura
 
-## Tecnologías y versiones
-
-| Tecnología | Versión |
-|---|---|
-| Node.js | 22 o superior (probado con 26) |
-| Ionic | 9.0 |
-| Vue | 3.5 |
-| TypeScript | 5.9 |
-| Vite | 7 |
-| Capacitor | 8.6 (Android e iOS) |
-| Supabase JS | 2.120 |
-| Vitest | 5.1 |
-
-## Estructura del proyecto
-
-```text
-src/
-├── domain/            Reglas del negocio, sin dependencias de la interfaz.
-│   ├── model/         Entidades User y Country.
-│   ├── valueobjects/  Validación de nombres, correos, continentes, etc.
-│   ├── ports/out/     Contratos de persistencia, autenticación y sensores.
-│   ├── services/      Cálculo de distancia entre coordenadas (Haversine).
-│   ├── constants/     Roles, estados, continentes y tipos de democracia.
-│   └── exceptions/    Error de dominio con mensajes en español.
-├── application/
-│   ├── services/      Casos de uso de usuarios, países y reportes.
-│   ├── ports/in/      Interfaz UseCases que consume la interfaz gráfica.
-│   ├── dto/           Comandos, consultas y respuestas.
-│   └── mapper/        Conversión de entidades a respuestas.
-├── adapters/
-│   ├── supabase/      Cliente, autenticación y repositorios.
-│   ├── storage/       Sesión cifrada en Android/iOS; Preferences en web.
-│   ├── sensors/       GPS y acelerómetro con Capacitor.
-│   └── dto/, mapper/  Conversión entre filas de la base y entidades.
-├── bootstrap/         container.ts (ensamblado) y native.ts (arranque nativo).
-└── entrypoint/gui/    App.vue, router, contexto de Vue y estilos.
-    └── views/         Pantallas de la app y subcarpeta reports/.
-supabase/              Esquema SQL, guía del backend y Edge Function.
-scripts/               Verificación de Supabase y generación de recursos nativos.
-android/, ios/         Proyectos nativos de Capacitor.
-assets/, public/       Íconos, pantalla de carga y archivos públicos.
-docs/capturas/         Capturas de pantalla para este README.
-```
-
-### Arquitectura hexagonal
+El proyecto aplica **arquitectura hexagonal**. La regla principal es que el dominio y
+la aplicación no conocen Vue, Ionic, Capacitor ni Supabase.
 
 ```text
 ┌──────────────────────────────────────────────┐
@@ -108,53 +131,161 @@ docs/capturas/         Capturas de pantalla para este README.
 └──────────────────────────────────────────────┘
 ```
 
-Una vista llama a un caso de uso, el servicio valida con los value objects y usa un
-puerto de salida que implementa un adaptador. El adaptador consulta Supabase o el
-sensor y el mapper devuelve una respuesta lista para la vista. El ensamblado vive en
-`src/bootstrap/container.ts`.
+| Capa | Responsabilidad |
+|---|---|
+| `domain` | Entidades, value objects, constantes, errores y puertos de salida. No importa frameworks. |
+| `application` | Casos de uso, DTO, mappers y puertos de entrada. Orquesta el dominio. |
+| `adapters` | Implementaciones concretas: Supabase, almacenamiento seguro, GPS y acelerómetro. |
+| `bootstrap` | Ensamblado de dependencias y arranque nativo. |
+| `entrypoint/gui` | Vistas Vue, router, contexto de la aplicación y estilos. |
 
-## Cómo clonar y poner en marcha
+Una vista llama a un caso de uso; el caso de uso valida con los value objects y usa un
+puerto; un adaptador implementa ese puerto y habla con Supabase o con el sensor. El
+ensamblado vive en `src/bootstrap/container.ts`.
 
-### 1. Requisitos
+## 5. Estructura del proyecto
 
-- Node.js 22 o superior y npm.
-- Git.
-- Una cuenta de Supabase.
-- Para compilar en Android: JDK 21 y Android Studio con el SDK.
-- Para iOS: macOS con Xcode (opcional).
+```text
+.
+├── .github/
+│   └── workflows/ci.yml          Pruebas, tipos y compilación en cada push
+├── android/                      Proyecto nativo Android (Capacitor)
+├── assets/                       Recursos de marca (SVG)
+├── docs/capturas/                Capturas usadas por este README
+├── ios/                          Proyecto nativo iOS (Capacitor + SPM)
+├── public/                       Archivos públicos de la web
+├── scripts/
+│   ├── generate-native-assets.mjs
+│   └── verificar-supabase.mjs    Comprueba REST y Auth sin imprimir claves
+├── src/
+│   ├── domain/
+│   │   ├── constants/            Roles, estados, continentes y democracias
+│   │   ├── exceptions/           Errores de dominio y de API
+│   │   ├── model/                Entidades User, Country y Session
+│   │   ├── ports/out/            Contratos de persistencia y sensores
+│   │   ├── services/             Cálculo de distancia (Haversine)
+│   │   └── valueobjects/         Validación de nombres, correos, números...
+│   ├── application/
+│   │   ├── dto/                  Comandos, consultas y respuestas
+│   │   ├── mapper/               Entidades a respuestas
+│   │   ├── ports/in/             Interfaz UseCases que consume la interfaz
+│   │   └── services/             Casos de uso y pruebas
+│   ├── adapters/
+│   │   ├── dto/                  Filas de la base de datos
+│   │   ├── mapper/               Filas a entidades
+│   │   ├── sensors/              GPS y acelerómetro con Capacitor
+│   │   ├── storage/              Sesión cifrada en Android/iOS
+│   │   └── supabase/             Cliente, autenticación y repositorios
+│   ├── bootstrap/
+│   │   ├── container.ts          Ensamblado de dependencias
+│   │   └── native.ts             Arranque de la app nativa
+│   ├── entrypoint/gui/
+│   │   ├── views/                Pantallas y subcarpeta reports/
+│   │   ├── App.vue
+│   │   ├── context.ts
+│   │   ├── router.ts
+│   │   ├── router-guard.ts
+│   │   └── styles.css
+│   ├── main.ts
+│   └── env.d.ts
+├── supabase/
+│   ├── functions/admin-crear-usuario/index.ts
+│   ├── README.md                 Guía detallada del backend
+│   └── schema.sql                Tablas, RLS, permisos y trigger
+├── .env.example                  Plantilla de variables de entorno
+├── capacitor.config.ts           Configuración de Capacitor
+├── eslint.config.js              Configuración de ESLint
+├── index.html
+├── package.json
+├── tsconfig.json
+├── vite.config.ts
+└── INFORME_CORRECCIONES.md       Informe de la auditoría técnica
+```
 
-### 2. Clonar e instalar
+## 6. Herramientas necesarias
+
+| Herramienta | Versión recomendada | Uso | Obligatoria |
+|---|---|---|---|
+| Git | 2.40 o superior | Clonar y versionar el proyecto | Sí |
+| Node.js | 22 LTS o superior | Compilar y ejecutar la app | Sí |
+| npm | 10 o superior | Instalar dependencias | Sí |
+| Cuenta de Supabase | Plan gratuito | Base de datos, Auth y Edge Functions | Sí |
+| SMTP | Brevo o Gmail con contraseña de aplicación | Recuperación de contraseña | Sí para el correo real |
+| JDK | 21 | Compilar Android | Sí para Android |
+| Android Studio | Última estable | SDK 36, Gradle y emulador | Sí para Android |
+| Xcode | Versión compatible con Capacitor 8 | Compilar iOS | Solo macOS |
+| VS Code | Opcional | Editar el código | No |
+
+> No hace falta instalar las CLI de Ionic o Capacitor de forma global: los comandos del
+> proyecto usan las dependencias locales mediante `npm` y `npx`.
+
+### Verificar las herramientas
+
+```bash
+git --version
+node --version
+npm --version
+java -version
+```
+
+En Windows, `java -version` debe mostrar Java 21. Si tienes varias versiones, configura
+`JAVA_HOME` con la ruta del JDK 21 antes de compilar Android.
+
+## 7. Clonar e instalar
+
+### 7.1 Clonar el repositorio
 
 ```bash
 git clone https://github.com/Apache-Mapach3/user-admin-vuejs-ionic-app.git
 cd user-admin-vuejs-ionic-app
+```
+
+Si vas a trabajar desde tu propio fork, cambia la URL por la de tu fork. Mantén `origin`
+apuntando a tu repositorio y no hagas push al repositorio original.
+
+### 7.2 Instalar dependencias
+
+```bash
 npm ci
 ```
 
-### 3. Crear el proyecto de Supabase
+`npm ci` instala exactamente las versiones de `package-lock.json`. Si el archivo no
+existe o estás actualizando dependencias, usa `npm install`.
 
-1. Entra a [supabase.com](https://supabase.com) y crea un proyecto.
-2. Abre **SQL Editor**, pega el contenido de [`supabase/schema.sql`](supabase/schema.sql)
-   y pulsa **Run**.
-3. Comprueba en **Table Editor** que `usuarios` y `paises` aparecen con RLS activo.
+### 7.3 Crear el archivo de entorno
 
-La guía detallada, incluido el correo y la función de alta, está en
-[`supabase/README.md`](supabase/README.md).
+Copia la plantilla y completa los datos de tu proyecto de Supabase:
 
-### 4. Configurar las variables de entorno
+```bash
+# Windows PowerShell
+Copy-Item .env.example .env
 
-Copia `.env.example` a `.env` y completa los valores del panel de Supabase
-(**Project Settings → API**):
+# macOS / Linux
+cp .env.example .env
+```
+
+Contenido esperado:
 
 ```env
 VITE_SUPABASE_URL=https://TU-PROYECTO.supabase.co
 VITE_SUPABASE_ANON_KEY=tu-clave-publica-anon
 ```
 
-Usa solo la clave pública `anon`. La clave `service_role` nunca va en la app ni en el
-repositorio. El archivo `.env` está ignorado por Git.
+- Usa solo la clave pública **anon**.
+- La clave `service_role` nunca va en la app ni en el repositorio.
+- `.env` está ignorado por Git. No lo subas ni lo compartas.
 
-### 5. Verificar la conexión
+### 7.4 Configurar Supabase
+
+Sigue la guía completa en [`supabase/README.md`](supabase/README.md). Como mínimo debes:
+
+1. Crear el proyecto en Supabase.
+2. Ejecutar `supabase/schema.sql` en el SQL Editor.
+3. Configurar el SMTP y la plantilla de recuperación.
+4. Desplegar la Edge Function `admin-crear-usuario`.
+5. Crear el primer usuario `ADMIN` y activarlo.
+
+### 7.5 Verificar la conexión
 
 ```bash
 npm run verificar:supabase
@@ -169,45 +300,41 @@ Debe responder:
 
 El script lee `.env` en ejecución y no imprime las claves.
 
-### 6. Iniciar la aplicación
+## 8. Configurar Supabase
 
-```bash
-npm run dev
+### 8.1 Crear el proyecto
+
+1. Entra a [supabase.com](https://supabase.com) y crea un proyecto.
+2. Elige una región cercana.
+3. Guarda la contraseña de la base de datos en un gestor de contraseñas.
+
+### 8.2 Ejecutar el esquema
+
+1. Abre **SQL Editor → New query**.
+2. Pega el contenido completo de [`supabase/schema.sql`](supabase/schema.sql).
+3. Pulsa **Run**.
+4. Comprueba en **Table Editor** que `usuarios` y `paises` tienen **RLS enabled**.
+
+El script es idempotente: puedes volver a ejecutarlo para actualizar políticas y
+permisos sin perder los datos. Si actualizas desde una versión anterior, ejecuta también:
+
+```sql
+revoke select on public.paises from anon;
+alter default privileges in schema public revoke select on tables from anon;
 ```
 
-Abre `http://localhost:5174`. Para probar en un dispositivo usa la sección de
-compilación de Android.
+### 8.3 Configurar el correo
 
-## Correo, alta de usuarios y primer administrador
+1. En **Authentication → Sign In / Providers → Email**, deja el proveedor habilitado y
+   desactiva **Confirm email** (la activación la hace un administrador).
+2. Configura la longitud mínima de contraseña en 8 caracteres.
+3. En **Authentication → Emails → SMTP Settings**, activa **Enable custom SMTP** con
+   Brevo o Gmail.
+4. En **Authentication → Emails → Templates → Reset Password**, usa un asunto como
+   `Código para restablecer tu contraseña — Países` y un cuerpo que incluya
+   `{{ .Token }}`.
 
-### Servidor SMTP
-
-La recuperación de contraseña necesita un SMTP propio, porque el servicio integrado de
-Supabase tiene límites muy bajos. En **Authentication → Emails → SMTP Settings** activa
-**Enable custom SMTP** y usa, por ejemplo, Brevo (`smtp-relay.brevo.com`, puerto 587) o
-Gmail (`smtp.gmail.com`, con contraseña de aplicación). Después envía un correo de
-prueba desde el panel.
-
-### Plantilla del código de recuperación
-
-En **Authentication → Emails → Templates → Reset Password**, usa el asunto
-`Código para restablecer tu contraseña — Países` y un cuerpo con el token:
-
-```html
-<h2>Restablecer contraseña</h2>
-<p>Tu código de recuperación es:</p>
-<p style="font-size:28px;letter-spacing:6px"><strong>{{ .Token }}</strong></p>
-<p>Ingresa este código en la app. Si no lo solicitaste, ignora este mensaje.</p>
-```
-
-La app pide un código en lugar de un enlace porque los enlaces profundos requieren
-configuración adicional en Android e iOS.
-
-### Función `admin-crear-usuario`
-
-Crear una cuenta necesita la clave de servicio, así que se hace en el servidor. La
-función valida que quien llama esté activo y sea `ADMIN` o `REVIEWER`. Despliégala una
-vez:
+### 8.4 Desplegar la Edge Function
 
 ```bash
 npx supabase login
@@ -215,26 +342,157 @@ npx supabase link --project-ref TU_PROJECT_REF
 npx supabase functions deploy admin-crear-usuario
 ```
 
-No hay que configurar secretos obligatorios: Supabase inyecta `SUPABASE_URL`,
-`SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` en la función. Si la app se publica en
-otro dominio, define `ALLOWED_ORIGINS` con los orígenes permitidos separados por comas.
+Supabase inyecta `SUPABASE_URL`, `SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` en la
+función. Si publicas la app en otro dominio, define `ALLOWED_ORIGINS` con los orígenes
+permitidos separados por comas:
 
-### Primer administrador
+```bash
+npx supabase secrets set ALLOWED_ORIGINS="https://tu-dominio.com,capacitor://localhost"
+```
+
+### 8.5 Crear el primer administrador
 
 1. En **Authentication → Users → Add user**, crea el correo y la contraseña y marca
    **Auto Confirm User**.
-2. En **SQL Editor** ejecuta, cambiando el correo:
+2. En **SQL Editor**, ejecuta cambiando el correo:
 
-   ```sql
-   update public.usuarios
-   set role = 'ADMIN', status = 'ACTIVE'
-   where email = 'tu_correo@ejemplo.com';
-   ```
+```sql
+update public.usuarios
+set role = 'ADMIN', status = 'ACTIVE'
+where email = 'tu_correo@ejemplo.com';
+```
 
-3. Inicia sesión en la app con esa cuenta. Desde ahí ya puedes activar las cuentas que
-   se registren y crear usuarios con rol y estado.
+3. Inicia sesión en la app con esa cuenta.
 
-## Roles y permisos
+## 9. Ejecutar en desarrollo
+
+```bash
+npm run dev
+```
+
+Abre `http://localhost:5174`. Este modo sirve para trabajar la interfaz en el navegador;
+no instala la app en el teléfono.
+
+Para comprobar que todo compila antes de subir cambios:
+
+```bash
+npm run build
+```
+
+## 10. Ejecutar en Android
+
+La app es compatible con **Android 7.0 o superior** (`minSdk 24`) y compila contra el
+SDK 36.
+
+### 10.1 Preparar el teléfono
+
+1. Activa **Opciones de desarrollador** tocando siete veces **Número de compilación**.
+2. Activa **Depuración USB**.
+   - En Xiaomi, Redmi o POCO activa también **Instalar vía USB**.
+3. Conecta el teléfono por USB y elige **Transferir archivos**.
+4. Acepta el aviso **¿Permitir depuración USB?**.
+
+Verifica la conexión:
+
+```bash
+adb devices
+```
+
+Debe aparecer el dispositivo como `device`. Si `adb` no está en el PATH, usa la ruta del
+SDK:
+
+```powershell
+$adb = "$env:LOCALAPPDATA\Android\Sdk\platform-tools\adb.exe"
+& $adb devices
+```
+
+### 10.2 Sincronizar el proyecto nativo
+
+```bash
+npm run cap:sync
+```
+
+Este comando compila la web y copia el resultado y los plugins a `android/`. Es
+obligatorio después de cambiar código web o instalar un plugin nativo.
+
+### 10.3 Abrir Android Studio
+
+```bash
+npm run android
+```
+
+En Android Studio:
+
+1. Espera a que termine **Gradle Sync**.
+2. Selecciona el teléfono en la lista de dispositivos.
+3. Pulsa ▶ **Run**.
+
+Si Gradle falla por la versión de Java, entra a **File → Settings → Build, Execution,
+Deployment → Build Tools → Gradle → Gradle JDK** y selecciona **JDK 21**.
+
+### 10.4 Instalar desde la terminal
+
+```powershell
+$env:JAVA_HOME = "C:\Program Files\Java\jdk-21.0.13.1"
+cd android
+.\gradlew.bat installDebug
+```
+
+También puedes usar:
+
+```bash
+npx cap run android
+```
+
+### 10.5 Generar el APK
+
+```powershell
+cd android
+.\gradlew.bat assembleDebug
+```
+
+El APK queda en:
+
+```text
+android\app\build\outputs\apk\debug\app-debug.apk
+```
+
+Vuelve a la raíz del proyecto (`cd ..`) e instálalo en el teléfono:
+
+```powershell
+adb install -r android\app\build\outputs\apk\debug\app-debug.apk
+```
+
+El APK no se versiona en Git. Para entregarlo, publícalo en **Releases** del repositorio.
+
+## 11. Ejecutar en iOS
+
+Requiere macOS con Xcode instalado.
+
+```bash
+npm run cap:sync
+npm run ios
+```
+
+En Xcode selecciona un simulador o un dispositivo y pulsa ▶. Para instalar en un
+dispositivo físico necesitas una cuenta de desarrollador de Apple y configurar la firma.
+
+## 12. Funcionalidades
+
+- Inicio de sesión con correo y contraseña.
+- Registro de cuentas con estado inicial `PENDING`.
+- Recuperación de contraseña mediante código enviado por correo.
+- Listado, búsqueda, creación, edición y eliminación de usuarios.
+- Activación, desactivación y bloqueo de cuentas.
+- CRUD completo de países con trece campos.
+- Búsqueda de países por nombre, presidente o idioma.
+- Filtro por continente y orden por cercanía usando GPS.
+- Actualización del listado al agitar el dispositivo.
+- Cuatro reportes parametrizados con totales.
+- Sesión persistente y cifrada en dispositivos nativos.
+- Interfaz en español y diseño adaptable a móvil.
+
+## 13. Roles y permisos
 
 | Acción | ADMIN | REVIEWER | MEMBER |
 |---|:---:|:---:|:---:|
@@ -246,38 +504,46 @@ otro dominio, define `ALLOWED_ORIGINS` con los orígenes permitidos separados po
 | Ver países | Sí | Sí | Sí |
 | Crear, editar o eliminar países | Sí | No | No |
 
-Las políticas de la base de datos aplican las mismas reglas aunque se llame a la API
-directamente. Un revisor solo puede crear cuentas `MEMBER` con estado `PENDING`; un
-administrador elige rol y estado.
+Las políticas RLS aplican las mismas reglas aunque se llame a la API directamente. Un
+revisor solo puede crear cuentas `MEMBER` con estado `PENDING`; un administrador elige
+rol y estado. Una cuenta solo puede iniciar sesión cuando está `ACTIVE`.
 
-## Países
+## 14. Modelo de datos
+
+### `usuarios`
+
+| Campo | Tipo | Notas |
+|---|---|---|
+| `id` | UUID | Referencia a `auth.users` |
+| `name` | VARCHAR(100) | Nombre visible |
+| `email` | VARCHAR(255) | Único |
+| `role` | VARCHAR(10) | `ADMIN`, `MEMBER` o `REVIEWER` |
+| `status` | VARCHAR(10) | `ACTIVE`, `INACTIVE`, `PENDING` o `BLOCKED` |
+| `created_at` | TIMESTAMPTZ | Fecha de registro |
+
+### `paises`
 
 | Campo | Tipo | Obligatorio |
 |---|---|:---:|
-| Nombre | Texto (máximo 100 caracteres) | Sí |
-| Presidente | Texto | No |
-| Continente | Lista | Sí |
-| Nombre del himno | Texto | No |
-| Habitantes | Entero mayor o igual a 0 | Sí |
-| Departamentos | Entero mayor o igual a 0 | Sí |
-| Municipios | Entero mayor o igual a 0 | Sí |
-| Idioma principal | Texto | No |
-| Universidades | Entero mayor o igual a 0 | Sí |
-| Tipo de democracia | Lista | Sí |
-| URL de la bandera | Texto | No |
-| Latitud y longitud | Decimales opcionales | No |
+| `nombre` | Texto (máximo 100 caracteres) | Sí |
+| `presidente` | Texto | No |
+| `continente` | Lista | Sí |
+| `nombre_himno` | Texto | No |
+| `num_habitantes` | Entero mayor o igual a 0 | Sí |
+| `num_departamentos` | Entero mayor o igual a 0 | Sí |
+| `num_municipios` | Entero mayor o igual a 0 | Sí |
+| `idioma_ppal` | Texto | No |
+| `num_universidades` | Entero mayor o igual a 0 | Sí |
+| `tipo_democracia` | Lista | Sí |
+| `latitud` | Decimal entre -90 y 90 | No |
+| `longitud` | Decimal entre -180 y 180 | No |
+| `bandera_url` | Texto | No |
 
 Continentes válidos: América, Europa, Asia, África, Oceanía y Antártida. Tipos de
 democracia: Presidencialista, Parlamentaria, Semipresidencialista, Monarquía
-constitucional, Unipartidista y Otra. El nombre es único y la app avisa si ya existe.
-El listado permite buscar por nombre, presidente o idioma y filtrar por continente.
+constitucional, Unipartidista y Otra. El nombre del país es único.
 
-## Reportes
-
-La pestaña Reportes reúne cuatro consultas parametrizadas. Los filtros se envían a
-través de los casos de uso, nunca desde la vista. Cada reporte tiene los botones
-Generar y Limpiar filtros, estados de carga, vacío y error, y una tabla con scroll
-horizontal.
+## 15. Reportes
 
 | Reporte | Parámetros | Columnas | Totales |
 |---|---|---|---|
@@ -286,18 +552,16 @@ horizontal.
 | Usuarios por estado | Estado | Nombre, correo, rol, estado | Cantidad |
 | Usuarios por fecha | Fechas desde y hasta | Nombre, correo, rol, fecha de registro | Cantidad |
 
-Todos los parámetros son opcionales.
+Todos los parámetros son opcionales. En el reporte por habitantes el mínimo no puede
+superar al máximo; en el de fechas la fecha inicial no puede ser posterior a la final.
+La fecha final incluye todo el día. Los reportes de usuarios solo se muestran a `ADMIN`
+y `REVIEWER`.
 
-En el reporte por habitantes el mínimo no puede superar al máximo, y en el de fechas la
-fecha inicial no puede ser posterior a la final; en ambos casos la app avisa antes de
-consultar. La fecha final incluye todo el día. Los reportes de usuarios solo se
-muestran a `ADMIN` y `REVIEWER`.
-
-## Sensores
+## 16. Sensores
 
 | Sensor | Plugin | Uso |
 |---|---|---|
-| GPS | `@capacitor/geolocation` | Rellena la latitud y longitud de un país y ordena el listado por cercanía. |
+| GPS | `@capacitor/geolocation` | Rellena latitud y longitud de un país y ordena el listado por cercanía. |
 | Acelerómetro | `@capacitor/motion` | Recarga y limpia los filtros de los listados al agitar el dispositivo. |
 
 Los adaptadores viven en `src/adapters/sensors/` e implementan los puertos
@@ -306,68 +570,23 @@ Los adaptadores viven en `src/adapters/sensors/` e implementan los puertos
 
 ### Permisos
 
-- **Android:** `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION`; el GPS se declara
-  como función opcional.
+- **Android:** `ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION`; el GPS se declara como
+  función opcional.
 - **iOS:** `NSLocationWhenInUseUsageDescription` explica el uso de la ubicación.
-- En iOS 13 o superior, el acelerómetro pide permiso al activar "Agitar para actualizar".
+- En iOS 13 o superior, el acelerómetro pide permiso al activar **Agitar para actualizar**.
 
 ### Cómo probar
 
-1. En un emulador Android abre **Extended controls → Location**, define un punto y
-   pulsa **Set**. En el formulario de un país usa **Usar mi ubicación**; en el listado
-   activa **Ordenar por cercanía**.
+1. En un emulador Android abre **Extended controls → Location**, define un punto y pulsa
+   **Set**. En el formulario de un país usa **Usar mi ubicación**; en el listado activa
+   **Ordenar por cercanía**.
 2. Para el acelerómetro abre **Extended controls → Virtual sensors → Move** y mueve el
    dispositivo virtual; los listados se recargan al detectar la sacudida.
 3. Si se deniega el permiso de ubicación, la app muestra un mensaje y sigue funcionando.
    El navegador de escritorio no permite probar el acelerómetro, por lo que el control
    aparece deshabilitado.
 
-## Compilación para Android y APK
-
-Requisitos: Node.js, Android Studio con el SDK, Java 21 o superior y un AVD o un
-teléfono con depuración USB.
-
-1. Instala las dependencias y sincroniza el proyecto nativo:
-
-   ```bash
-   npm ci
-   npm run cap:sync
-   ```
-
-   `cap:sync` ejecuta `npm run build` y copia la web y los plugins a `android/`.
-
-2. Abre el proyecto en Android Studio:
-
-   ```bash
-   npm run android
-   ```
-
-   Si compilas desde la terminal, configura `ANDROID_HOME` o el archivo
-   `android/local.properties` con la ruta del SDK.
-
-3. Crea o selecciona un AVD y pulsa ▶. Para un teléfono, activa la depuración USB y
-   elige el dispositivo conectado.
-
-4. Genera el APK de depuración desde Android Studio con
-   *Build → Build Bundle(s)/APK(s) → Build APK(s)*, o desde la terminal:
-
-   ```bash
-   cd android
-   ./gradlew assembleDebug
-   ```
-
-   En Windows usa `gradlew.bat assembleDebug`.
-
-5. El APK queda en `android/app/build/outputs/apk/debug/app-debug.apk`. Para instalarlo:
-
-   ```bash
-   adb install -r android/app/build/outputs/apk/debug/app-debug.apk
-   ```
-
-El APK no se versiona en Git. Para entregarlo, publícalo en *Releases* del fork con la
-etiqueta `v1.0.0` y adjunta `app-debug.apk`.
-
-## Scripts de npm
+## 17. Scripts disponibles
 
 | Script | Qué hace |
 |---|---|
@@ -375,12 +594,28 @@ etiqueta `v1.0.0` y adjunta `app-debug.apk`.
 | `npm run build` | Valida los tipos y genera la compilación en `dist/`. |
 | `npm run preview` | Sirve la compilación de producción. |
 | `npm test` | Ejecuta las pruebas unitarias con Vitest. |
+| `npm run lint` | Revisa el código con ESLint. |
 | `npm run cap:sync` | Compila y sincroniza la web y los plugins con Android e iOS. |
 | `npm run android` | Abre el proyecto nativo en Android Studio. |
 | `npm run ios` | Abre el proyecto nativo en Xcode. |
 | `npm run verificar:supabase` | Comprueba REST y Auth sin imprimir las claves. |
 
-## Seguridad
+## 18. Pruebas y calidad
+
+```bash
+npm test
+npx vue-tsc --noEmit
+npm run lint
+npm run build
+```
+
+El proyecto tiene **68 pruebas** distribuidas en 7 archivos. Cubren value objects,
+cálculo de distancias, reportes, servicios de aplicación y el guard del router.
+
+El workflow [`.github/workflows/ci.yml`](.github/workflows/ci.yml) ejecuta pruebas,
+revisión de tipos y compilación en cada push y pull request con Node 22.
+
+## 19. Seguridad
 
 - **Sesión:** en Android e iOS el token se guarda con
   `@aparajita/capacitor-secure-storage`, que usa el Keystore y el Llavero del sistema.
@@ -389,44 +624,58 @@ etiqueta `v1.0.0` y adjunta `app-debug.apk`.
   filas y las operaciones según el rol, y el rol `anon` no tiene lectura sobre `paises`.
 - **Alta de usuarios:** la Edge Function `admin-crear-usuario` valida al llamador, no
   expone errores internos y responde solo a los orígenes de `ALLOWED_ORIGINS`.
+- **Secretos:** `.env` está ignorado por Git y la clave `service_role` solo existe como
+  secreto dentro de Supabase.
 - **Actualizaciones:** después de actualizar el repositorio, vuelve a ejecutar
-  `supabase/schema.sql` en el SQL Editor y despliega de nuevo la función.
+  `supabase/schema.sql` y despliega de nuevo la Edge Function.
 
-## Solución de problemas
+## 20. Solución de problemas
 
-- **El correo de recuperación no llega.** Revisa el SMTP propio, la carpeta de spam y
-  que la plantilla incluya `{{ .Token }}`. El servicio integrado de Supabase solo envía
-  a miembros de la organización.
+- **El correo de recuperación no llega.** Revisa el SMTP propio, la carpeta de spam y que
+  la plantilla incluya `{{ .Token }}`. El servicio integrado de Supabase solo envía a
+  miembros de la organización.
 - **Supabase aparece pausado.** El plan gratuito pausa los proyectos sin actividad.
-  Reactívalo en el panel antes de la demostración; mientras tanto la app muestra un
-  error de conexión.
+  Reactívalo en el panel antes de la demostración.
 - **Se denegó el permiso de ubicación.** Actívalo en los ajustes de la app. En el
-  navegador se pide al pulsar **Usar mi ubicación**. Sin permiso, la app sigue
-  funcionando y solo se pierden las coordenadas y el orden por cercanía.
-- **El acelerómetro no responde.** El navegador de escritorio no lo expone. Prueba en
-  el emulador con **Virtual sensors** o en un teléfono; en iOS concede el permiso al
-  activar **Agitar para actualizar**.
+  navegador se pide al pulsar **Usar mi ubicación**.
+- **El acelerómetro no responde.** El navegador de escritorio no lo expone. Prueba en el
+  emulador con **Virtual sensors** o en un teléfono.
 - **Gradle o JDK fallan.** Comprueba que usas JDK 21, que `ANDROID_HOME` o
   `android/local.properties` apuntan al SDK y que ejecutaste `npm run cap:sync`.
-- **Una cuenta no puede iniciar sesión.** Su estado debe ser `ACTIVE`. Un
-  administrador la activa desde la pantalla de usuarios.
-- **`npm ci` falla.** Verifica la versión de Node (22 o superior), borra
-  `node_modules` y vuelve a intentarlo.
+- **`adb devices` no muestra el teléfono.** Cambia el cable, el puerto USB o el modo de
+  conexión; acepta la autorización de depuración y reinicia el servidor con
+  `adb kill-server` y `adb start-server`.
+- **Una cuenta no puede iniciar sesión.** Su estado debe ser `ACTIVE`. Un administrador
+  la activa desde la pantalla de usuarios.
+- **`npm ci` falla.** Verifica la versión de Node (22 o superior), borra `node_modules` y
+  vuelve a intentarlo.
+- **La app no conecta con Supabase.** Revisa el `.env`, la conexión del teléfono y que el
+  proyecto no esté pausado.
 
-## Credenciales de demostración
+## 21. Credenciales de demostración
 
 No se publican correos ni contraseñas en el repositorio. Para la demostración:
 
-1. Crea el administrador desde el panel de Supabase y asígnale `ADMIN` / `ACTIVE` con
-   el SQL de la sección del primer administrador.
-2. Crea una cuenta de ejemplo en `/registro` y actívala desde la app con el
-   administrador; así se prueba el flujo real de alta y activación.
+1. Crea el administrador desde el panel de Supabase y asígnale `ADMIN` / `ACTIVE` con el
+   SQL de la sección del primer administrador.
+2. Crea una cuenta de ejemplo en `/registro` y actívala desde la app con el administrador;
+   así se prueba el flujo real de alta y activación.
 3. Guarda las claves de demostración en un gestor de contraseñas y entrégalas por el
    medio que indique el curso, nunca en Git.
 
-## Estado del proyecto
+## 22. Estado del proyecto
 
-La versión 1.0.0 incluye la base web con la marca **Países**, el backend en Supabase,
-el dominio y los adaptadores, la autenticación con recuperación de clave, los CRUD de
-usuarios y países, los cuatro reportes parametrizados y los sensores de GPS y
-acelerómetro. Esta fase cierra la documentación y la auditoría del repositorio.
+La versión **1.0.0** incluye:
+
+- Base web con la marca **Países**.
+- Backend en Supabase con tablas, RLS y Edge Function.
+- Dominio y adaptadores con arquitectura hexagonal.
+- Autenticación con recuperación de clave.
+- CRUD de usuarios y países.
+- Cuatro reportes parametrizados.
+- Sensores de GPS y acelerómetro.
+- Compilación para Android e iOS.
+- Pruebas, ESLint, integración continua y sesión segura en dispositivos nativos.
+
+El detalle de la última auditoría técnica está en
+[`INFORME_CORRECCIONES.md`](INFORME_CORRECCIONES.md).
