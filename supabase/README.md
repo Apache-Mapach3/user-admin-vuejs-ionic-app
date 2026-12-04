@@ -20,10 +20,17 @@ hacen una sola vez en el panel de Supabase.
 
 El esquema crea las tablas, las restricciones, el perfil automático al
 registrarse, las políticas de seguridad por rol, los permisos de tabla para los
-roles `anon` y `authenticated`, y la función para eliminar usuarios.
+roles `authenticated` y `service_role`, y la función para eliminar usuarios.
 
 > El script es idempotente: puedes volver a ejecutarlo completo si necesitas
-> actualizar permisos o políticas sin perder los datos existentes.
+> actualizar permisos o políticas sin perder los datos existentes. Después de
+> actualizar el repositorio, vuelve a ejecutarlo para aplicar los cambios en
+> `handle_new_user()` y en los permisos. Si tu proyecto ya tenía el permiso
+> antiguo de `anon`, ejecuta también:
+>
+> ```sql
+> revoke select on public.paises from anon;
+> ```
 
 ## 3. Configurar el correo de autenticación
 
@@ -106,8 +113,7 @@ contiene valores de ejemplo.
 
 ## 8. Desplegar la función de creación de usuarios
 
-La función `admin-crear-usuario` se agrega en la Fase 06. Cuando esté en el
-repositorio, se despliega con la CLI de Supabase:
+La función `admin-crear-usuario` se despliega con la CLI de Supabase:
 
 ```bash
 npx supabase login
@@ -118,6 +124,19 @@ npx supabase functions deploy admin-crear-usuario
 Los secretos `SUPABASE_URL`, `SUPABASE_ANON_KEY` y
 `SUPABASE_SERVICE_ROLE_KEY` los inyecta Supabase en la función. La clave
 `service_role` nunca debe copiarse al código de la app ni al repositorio.
+
+La función acepta orígenes de CORS de una lista blanca. Los valores por defecto
+son `capacitor://localhost`, `https://localhost` y `http://localhost:5174`. Si
+publicas la app en otro dominio, define el secreto `ALLOWED_ORIGINS` con los
+orígenes separados por comas:
+
+```bash
+npx supabase secrets set ALLOWED_ORIGINS="https://tu-dominio.com,capacitor://localhost"
+```
+
+Cada vez que cambie el código de la función, vuelve a desplegarla. Si cambiaste
+`handle_new_user()` en `schema.sql`, ejecuta de nuevo el esquema antes de probar
+la creación de usuarios con rol y estado.
 
 ## 9. Verificar la conexión
 

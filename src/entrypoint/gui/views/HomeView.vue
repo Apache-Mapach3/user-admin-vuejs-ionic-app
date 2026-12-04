@@ -68,7 +68,7 @@ onIonViewWillEnter(load);
           </RouterLink>
         </div>
         <p v-if="!canRead" class="notice">
-          Tu rol de miembro no permite consultar el directorio. Puedes actualizar los datos de tu cuenta.
+          Tu rol de miembro no permite consultar el directorio de usuarios.
         </p>
       </main>
     </IonContent>

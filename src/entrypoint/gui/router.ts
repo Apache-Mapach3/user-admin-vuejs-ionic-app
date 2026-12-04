@@ -1,7 +1,7 @@
 import { createRouter, createWebHistory } from '@ionic/vue-router';
 import type { RouteLocationNormalized } from 'vue-router';
 import type { UseCases } from '../../application/ports/in/use-cases';
-import type { UserRole } from '../../domain/constants/user';
+import { resolveNavigation, type GuardMeta } from './router-guard';
 const AuthView = () => import('./views/AuthView.vue');
 const HomeView = () => import('./views/HomeView.vue');
 const UsersView = () => import('./views/UsersView.vue');
@@ -38,10 +38,7 @@ export function createAppRouter(app: UseCases) {
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ] });
   router.beforeEach((to: RouteLocationNormalized) => {
-    const session = app.currentSession();
-    if (!to.meta.public && !session) return { path: '/login', query: { redirect: to.fullPath } };
-    const roles = to.meta.roles as UserRole[] | undefined;
-    if (roles && (!session || !roles.includes(session.role))) return { path: '/' };
+    return resolveNavigation(to.meta as GuardMeta, app.currentSession(), to.fullPath);
   });
   return router;
 }

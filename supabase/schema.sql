@@ -43,15 +43,22 @@ create index if not exists idx_usuarios_status   on public.usuarios (status);
 create index if not exists idx_usuarios_created  on public.usuarios (created_at);
 
 -- ---------- PERFIL AUTOMÁTICO AL REGISTRARSE ----------
--- El rol y el estado SIEMPRE son MEMBER / PENDING: el cliente no puede elegirlos.
+-- El rol y el estado llegan en app_metadata solo cuando los envía la función
+-- administrativa con la clave de servicio. Se validan y, si faltan o no son
+-- válidos, quedan MEMBER / PENDING.
 create or replace function public.handle_new_user()
 returns trigger language plpgsql security definer set search_path = public as $$
+declare
+  v_role   text := coalesce(new.raw_app_meta_data->>'perfil_rol', 'MEMBER');
+  v_status text := coalesce(new.raw_app_meta_data->>'perfil_estado', 'PENDING');
 begin
-  insert into public.usuarios (id, name, email)
+  if v_role   not in ('ADMIN','MEMBER','REVIEWER')             then v_role   := 'MEMBER';  end if;
+  if v_status not in ('ACTIVE','INACTIVE','PENDING','BLOCKED') then v_status := 'PENDING'; end if;
+  insert into public.usuarios (id, name, email, role, status)
   values (
     new.id,
     coalesce(nullif(trim(new.raw_user_meta_data->>'name'), ''), split_part(new.email, '@', 1)),
-    new.email
+    new.email, v_role, v_status
   );
   return new;
 end; $$;
@@ -101,13 +108,13 @@ create policy paises_delete on public.paises for delete to authenticated
 -- otorgan permisos explícitos. Las políticas RLS de arriba siguen limitando
 -- qué filas puede ver o modificar cada rol.
 grant usage on schema public to anon, authenticated, service_role;
-grant select on public.paises to anon;
 grant select, insert, update, delete on public.usuarios, public.paises to authenticated;
 -- La función de alta usa este rol para fijar el rol y el estado del perfil.
 grant select, insert, update, delete on public.usuarios, public.paises to service_role;
 
-alter default privileges in schema public
-  grant select on tables to anon;
+-- Si ya ejecutaste este esquema antes, revoca el permiso antiguo de lectura:
+--   revoke select on public.paises from anon;
+
 alter default privileges in schema public
   grant select, insert, update, delete on tables to authenticated;
 alter default privileges in schema public

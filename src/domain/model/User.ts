@@ -21,3 +21,20 @@ export class User {
     if (createdAt && Number.isNaN(Date.parse(createdAt))) throw new DomainError('La fecha de creación no es válida.');
   }
 }
+
+// Usuario que todavía no existe en la base: el identificador lo asigna Supabase.
+export class NewUser {
+  readonly name: UserName;
+  readonly email: UserEmail;
+  constructor(
+    name: string,
+    email: string,
+    public readonly role: UserRole,
+    public readonly status: UserStatus,
+  ) {
+    this.name = new UserName(name);
+    this.email = new UserEmail(email);
+    if (!USER_ROLES.includes(role)) throw new DomainError('El rol seleccionado no es válido.');
+    if (!USER_STATUSES.includes(status)) throw new DomainError('El estado seleccionado no es válido.');
+  }
+}

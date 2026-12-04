@@ -13,7 +13,7 @@ import type {
 } from '../dto/commands/user-commands';
 import type { GetUserQuery, ListUsersQuery, UserDateReportQuery, UserStatusReportQuery } from '../dto/queries/user-queries';
 import type { UserStatusReport, UserDateReport, SessionResponse } from '../dto/responses/user-responses';
-import { User } from '../../domain/model/User';
+import { NewUser, User } from '../../domain/model/User';
 import { UserEmail, UserId, UserName, UserPassword } from '../../domain/valueobjects/user-values';
 import { USER_STATUSES } from '../../domain/constants/user';
 import { DomainError } from '../../domain/exceptions/errors';
@@ -65,7 +65,7 @@ export class UserApplicationService implements UserUseCases {
   async create(c: CreateUserCommand) {
     // La función de borde valida al llamador y decide si aplica el rol y el estado;
     // para un revisor siempre quedan MEMBER / PENDING.
-    const user = new User(crypto.randomUUID(), c.name, c.email, c.role, c.status ?? 'PENDING');
+    const user = new NewUser(c.name, c.email, c.role, c.status ?? 'PENDING');
     return toUserResponse(await this.gateway.create(user, new UserPassword(c.password).value));
   }
 
@@ -77,10 +77,7 @@ export class UserApplicationService implements UserUseCases {
       createdTo: query.createdTo,
     };
     const users = (await this.gateway.list(filter)).map(toUserResponse);
-    const search = query.search?.trim().toLowerCase();
-    return users.filter(user =>
-      (!search || `${user.name} ${user.email} ${user.id}`.toLowerCase().includes(search))
-      && (!query.status || user.status === query.status));
+    return users;
   }
 
   async get(q: GetUserQuery) { return toUserResponse(await this.gateway.get(new UserId(q.id).value)); }
@@ -128,11 +125,6 @@ export class UserApplicationService implements UserUseCases {
     }
     const users = (await this.gateway.list({ createdFrom: query.createdFrom, createdTo: query.createdTo }))
       .map(toUserResponse);
-    const rows = users.filter(user => {
-      if (!user.createdAt) return from === undefined && to === undefined;
-      const time = Date.parse(user.createdAt);
-      return (from === undefined || time >= from) && (to === undefined || time <= to);
-    });
-    return { rows, total: rows.length };
+    return { rows: users, total: users.length };
   }
 }

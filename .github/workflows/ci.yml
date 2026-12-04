@@ -1,0 +1,28 @@
+name: Integración continua
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    env:
+      VITE_SUPABASE_URL: https://ejemplo.supabase.co
+      VITE_SUPABASE_ANON_KEY: clave-anonima-de-prueba
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+      - name: Preparar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Instalar dependencias
+        run: npm ci
+      - name: Ejecutar pruebas
+        run: npm test
+      - name: Revisar tipos
+        run: npx vue-tsc --noEmit
+      - name: Compilar
+        run: npm run build

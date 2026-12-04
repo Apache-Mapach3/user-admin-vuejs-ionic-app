@@ -75,7 +75,7 @@ src/
 │   └── mapper/        Conversión de entidades a respuestas.
 ├── adapters/
 │   ├── supabase/      Cliente, autenticación y repositorios.
-│   ├── storage/       Sesión guardada en Preferences.
+│   ├── storage/       Sesión cifrada en Android/iOS; Preferences en web.
 │   ├── sensors/       GPS y acelerómetro con Capacitor.
 │   └── dto/, mapper/  Conversión entre filas de la base y entidades.
 ├── bootstrap/         container.ts (ensamblado) y native.ts (arranque nativo).
@@ -215,8 +215,9 @@ npx supabase link --project-ref TU_PROJECT_REF
 npx supabase functions deploy admin-crear-usuario
 ```
 
-No hay que configurar secretos: Supabase inyecta `SUPABASE_URL`, `SUPABASE_ANON_KEY` y
-`SUPABASE_SERVICE_ROLE_KEY` en la función.
+No hay que configurar secretos obligatorios: Supabase inyecta `SUPABASE_URL`,
+`SUPABASE_ANON_KEY` y `SUPABASE_SERVICE_ROLE_KEY` en la función. Si la app se publica en
+otro dominio, define `ALLOWED_ORIGINS` con los orígenes permitidos separados por comas.
 
 ### Primer administrador
 
@@ -378,6 +379,18 @@ etiqueta `v1.0.0` y adjunta `app-debug.apk`.
 | `npm run android` | Abre el proyecto nativo en Android Studio. |
 | `npm run ios` | Abre el proyecto nativo en Xcode. |
 | `npm run verificar:supabase` | Comprueba REST y Auth sin imprimir las claves. |
+
+## Seguridad
+
+- **Sesión:** en Android e iOS el token se guarda con
+  `@aparajita/capacitor-secure-storage`, que usa el Keystore y el Llavero del sistema.
+  En el navegador se mantiene `Preferences`.
+- **Base de datos:** `usuarios` y `paises` tienen RLS activo. Las políticas limitan las
+  filas y las operaciones según el rol, y el rol `anon` no tiene lectura sobre `paises`.
+- **Alta de usuarios:** la Edge Function `admin-crear-usuario` valida al llamador, no
+  expone errores internos y responde solo a los orígenes de `ALLOWED_ORIGINS`.
+- **Actualizaciones:** después de actualizar el repositorio, vuelve a ejecutar
+  `supabase/schema.sql` en el SQL Editor y despliega de nuevo la función.
 
 ## Solución de problemas
 
