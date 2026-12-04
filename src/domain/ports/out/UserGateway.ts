@@ -1,5 +1,5 @@
 import type { UserStatus } from '../../constants/user';
-import type { User } from '../../model/User';
+import type { NewUser, User } from '../../model/User';
 
 export interface UserFilter {
   search?: string;
@@ -11,7 +11,7 @@ export interface UserFilter {
 export interface UserGateway {
   list(filter?: UserFilter): Promise<User[]>;
   get(id: string): Promise<User>;
-  create(user: User, password: string): Promise<User>;
+  create(user: NewUser, password: string): Promise<User>;
   update(user: User, password?: string): Promise<User>;
   delete(id: string): Promise<void>;
 }

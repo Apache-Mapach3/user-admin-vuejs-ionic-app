@@ -1,5 +1,5 @@
 import type { UserGateway, UserFilter } from '../../domain/ports/out/UserGateway';
-import type { User } from '../../domain/model/User';
+import type { NewUser, User } from '../../domain/model/User';
 import { ApiError } from '../../domain/exceptions/errors';
 import type { UserRow } from '../dto/user-rows';
 import { fromUserRow, toUserUpdate } from '../mapper/UserRowMapper';
@@ -32,7 +32,7 @@ export class SupabaseUserAdapter implements UserGateway {
     return fromUserRow(data as UserRow);
   }
 
-  async create(user: User, password: string): Promise<User> {
+  async create(user: NewUser, password: string): Promise<User> {
     const { data, error } = await supabase.functions.invoke('admin-crear-usuario', {
       body: {
         name: user.name.value,

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { Country } from '../../domain/model/Country';
 import type { CountryInput } from '../../domain/model/Country';
-import { User } from '../../domain/model/User';
+import { NewUser, User } from '../../domain/model/User';
 import { DomainError } from '../../domain/exceptions/errors';
 import type { CountryFilter, CountryGateway } from '../../domain/ports/out/CountryGateway';
 import type { UserFilter, UserGateway } from '../../domain/ports/out/UserGateway';
@@ -53,7 +53,7 @@ class FakeUserGateway implements UserGateway {
     return found;
   }
 
-  async create(_user: User, _password: string): Promise<User> {
+  async create(_user: NewUser, _password: string): Promise<User> {
     throw new Error('No usado en las pruebas.');
   }
 
