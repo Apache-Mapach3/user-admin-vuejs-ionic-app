@@ -77,10 +77,7 @@ export class UserApplicationService implements UserUseCases {
       createdTo: query.createdTo,
     };
     const users = (await this.gateway.list(filter)).map(toUserResponse);
-    const search = query.search?.trim().toLowerCase();
-    return users.filter(user =>
-      (!search || `${user.name} ${user.email} ${user.id}`.toLowerCase().includes(search))
-      && (!query.status || user.status === query.status));
+    return users;
   }
 
   async get(q: GetUserQuery) { return toUserResponse(await this.gateway.get(new UserId(q.id).value)); }
@@ -128,11 +125,6 @@ export class UserApplicationService implements UserUseCases {
     }
     const users = (await this.gateway.list({ createdFrom: query.createdFrom, createdTo: query.createdTo }))
       .map(toUserResponse);
-    const rows = users.filter(user => {
-      if (!user.createdAt) return from === undefined && to === undefined;
-      const time = Date.parse(user.createdAt);
-      return (from === undefined || time >= from) && (to === undefined || time <= to);
-    });
-    return { rows, total: rows.length };
+    return { rows: users, total: users.length };
   }
 }
