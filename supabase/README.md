@@ -20,12 +20,17 @@ hacen una sola vez en el panel de Supabase.
 
 El esquema crea las tablas, las restricciones, el perfil automático al
 registrarse, las políticas de seguridad por rol, los permisos de tabla para los
-roles `anon` y `authenticated`, y la función para eliminar usuarios.
+roles `authenticated` y `service_role`, y la función para eliminar usuarios.
 
 > El script es idempotente: puedes volver a ejecutarlo completo si necesitas
 > actualizar permisos o políticas sin perder los datos existentes. Después de
 > actualizar el repositorio, vuelve a ejecutarlo para aplicar los cambios en
-> `handle_new_user()` y en los permisos.
+> `handle_new_user()` y en los permisos. Si tu proyecto ya tenía el permiso
+> antiguo de `anon`, ejecuta también:
+>
+> ```sql
+> revoke select on public.paises from anon;
+> ```
 
 ## 3. Configurar el correo de autenticación
 
