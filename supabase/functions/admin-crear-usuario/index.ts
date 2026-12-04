@@ -4,20 +4,35 @@
 // SUPABASE_URL, SUPABASE_ANON_KEY y SUPABASE_SERVICE_ROLE_KEY los inyecta Supabase.
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 
-const cors = {
-  'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
-}
-
-const respuesta = (status: number, body: Record<string, unknown>) =>
-  new Response(JSON.stringify(body), { status, headers: { ...cors, 'Content-Type': 'application/json' } })
+const DEFAULT_ORIGINS = 'capacitor://localhost,https://localhost,http://localhost:5174'
 
 const ROLES = ['ADMIN', 'MEMBER', 'REVIEWER']
 const ESTADOS = ['ACTIVE', 'INACTIVE', 'PENDING', 'BLOCKED']
 
+const corsHeaders = (origin: string | null): Record<string, string> => {
+  const headers: Record<string, string> = {
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+    'Access-Control-Allow-Methods': 'POST, OPTIONS',
+    Vary: 'Origin',
+  }
+  const allowed = (Deno.env.get('ALLOWED_ORIGINS') ?? DEFAULT_ORIGINS)
+    .split(',')
+    .map((value) => value.trim())
+    .filter(Boolean)
+  if (origin && allowed.includes(origin)) headers['Access-Control-Allow-Origin'] = origin
+  return headers
+}
+
+const respuesta = (status: number, body: Record<string, unknown>, origin: string | null) =>
+  new Response(JSON.stringify(body), {
+    status,
+    headers: { ...corsHeaders(origin), 'Content-Type': 'application/json' },
+  })
+
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response('ok', { headers: cors })
-  if (req.method !== 'POST') return respuesta(405, { error: 'Método no permitido' })
+  const origin = req.headers.get('Origin')
+  if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders(origin) })
+  if (req.method !== 'POST') return respuesta(405, { error: 'Método no permitido' }, origin)
 
   try {
     const url = Deno.env.get('SUPABASE_URL')!
@@ -26,20 +41,30 @@ Deno.serve(async (req) => {
     })
 
     const { data: { user } } = await llamador.auth.getUser()
-    if (!user) return respuesta(401, { error: 'Sesión inválida' })
+    if (!user) return respuesta(401, { error: 'Sesión inválida' }, origin)
 
     const { data: perfil } = await llamador
       .from('usuarios').select('role,status').eq('id', user.id).single()
     if (!perfil || perfil.status !== 'ACTIVE' || !['ADMIN', 'REVIEWER'].includes(perfil.role)) {
-      return respuesta(403, { error: 'No tienes permisos para crear usuarios' })
+      return respuesta(403, { error: 'No tienes permisos para crear usuarios' }, origin)
     }
 
     const { name, email, password, role, status } = await req.json()
     const nombre = String(name ?? '').trim()
     const correo = String(email ?? '').trim().toLowerCase()
-    if (nombre.length < 3) return respuesta(400, { error: 'El nombre debe tener al menos 3 caracteres' })
-    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return respuesta(400, { error: 'Correo inválido' })
-    if (String(password ?? '').length < 8) return respuesta(400, { error: 'La contraseña debe tener al menos 8 caracteres' })
+    if (nombre.length < 3) return respuesta(400, { error: 'El nombre debe tener al menos 3 caracteres' }, origin)
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(correo)) return respuesta(400, { error: 'Correo inválido' }, origin)
+    if (String(password ?? '').length < 8) {
+      return respuesta(400, { error: 'La contraseña debe tener al menos 8 caracteres' }, origin)
+    }
+
+    // Solo un ADMIN puede fijar rol/estado. El cliente no puede escribir
+    // app_metadata en el registro público; aquí lo hace la service_role.
+    const appMetadata: Record<string, string> = {}
+    if (perfil.role === 'ADMIN') {
+      if (ROLES.includes(role)) appMetadata.perfil_rol = role
+      if (ESTADOS.includes(status)) appMetadata.perfil_estado = status
+    }
 
     const admin = createClient(url, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!)
     const { data, error } = await admin.auth.admin.createUser({
@@ -47,34 +72,20 @@ Deno.serve(async (req) => {
       password,
       email_confirm: true,
       user_metadata: { name: nombre },
+      app_metadata: Object.keys(appMetadata).length ? appMetadata : undefined,
     })
     if (error) {
       const duplicado = /already|registered|exists/i.test(error.message)
-      return respuesta(duplicado ? 409 : 400, { error: duplicado ? 'Ese correo ya está registrado' : error.message })
+      return respuesta(
+        duplicado ? 409 : 400,
+        { error: duplicado ? 'Ese correo ya está registrado' : error.message },
+        origin,
+      )
     }
 
-    // Solo un ADMIN puede fijar rol/estado; en otro caso queda MEMBER / PENDING (trigger).
-    if (perfil.role === 'ADMIN' && (ROLES.includes(role) || ESTADOS.includes(status))) {
-      const cambios: Record<string, string> = {}
-      if (ROLES.includes(role)) cambios.role = role
-      if (ESTADOS.includes(status)) cambios.status = status
-      let actualizado = false
-      for (let intento = 0; intento < 4 && !actualizado; intento++) {
-        const { data: filas, error: errorPerfil } = await admin
-          .from('usuarios').update(cambios).eq('id', data.user.id).select('id')
-        if (errorPerfil) {
-          return respuesta(500, { error: 'No se pudo asignar el rol o el estado al usuario' })
-        }
-        actualizado = Array.isArray(filas) && filas.length > 0
-        if (!actualizado) await new Promise((listo) => setTimeout(listo, 200))
-      }
-      if (!actualizado) {
-        return respuesta(500, { error: 'No se pudo asignar el rol o el estado al usuario' })
-      }
-    }
-
-    return respuesta(201, { id: data.user.id })
+    return respuesta(201, { id: data.user.id }, origin)
   } catch (e) {
-    return respuesta(500, { error: 'Error interno', detalle: e instanceof Error ? e.message : String(e) })
+    console.error(e)
+    return respuesta(500, { error: 'Error interno' }, origin)
   }
 })
