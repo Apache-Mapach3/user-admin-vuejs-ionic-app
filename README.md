@@ -677,5 +677,4 @@ La versión **1.0.0** incluye:
 - Compilación para Android e iOS.
 - Pruebas, ESLint, integración continua y sesión segura en dispositivos nativos.
 
-El detalle de la última auditoría técnica está en
-[`INFORME_CORRECCIONES.md`](INFORME_CORRECCIONES.md).
+
